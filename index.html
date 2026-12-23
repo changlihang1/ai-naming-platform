@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>启名 · AI 起名（单模型版）</title>
+  <style>
+    :root { color-scheme: light; --ink: #26322c; --muted: #69756e; --paper: #f6f3ec; --card: #fffdf8; --accent: #2f6b57; --line: #dfe4dc; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; color: var(--ink); background: radial-gradient(circle at 85% 0%, #dbe8dc, transparent 40%), var(--paper); }
+    main { width: min(960px, 92vw); margin: 0 auto; padding: 56px 0; }
+    .eyebrow { color: var(--accent); font-size: 13px; letter-spacing: .2em; font-weight: 700; }
+    h1 { font-family: "STSong", "SimSun", serif; font-size: clamp(36px, 5vw, 56px); margin: 12px 0; letter-spacing: .04em; }
+    .lead { color: var(--muted); margin: 0 0 30px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 28px; box-shadow: 0 18px 50px rgba(48, 68, 56, .07); }
+    label { display: block; font-weight: 700; margin-bottom: 10px; }
+    textarea { width: 100%; min-height: 112px; resize: vertical; border-radius: 16px; border: 1px solid var(--line); padding: 16px; font: inherit; font-size: 16px; color: var(--ink); background: #fff; outline: none; }
+    textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(47,107,87,.1); }
+    .row { display: flex; gap: 16px; justify-content: space-between; align-items: center; margin-top: 18px; flex-wrap: wrap; }
+    .hint { color: var(--muted); font-size: 13px; }
+    button { border: 0; border-radius: 999px; background: var(--accent); color: #fff; padding: 13px 26px; font: inherit; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .result { margin-top: 24px; display: none; }
+    .result.visible { display: block; }
+    .result-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .result-head h2 { margin: 0; font-size: 18px; }
+    .status { font-size: 13px; color: var(--accent); }
+    .status.error { color: #a23d32; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font: 17px/2 "Microsoft YaHei", "PingFang SC", sans-serif; }
+    footer { margin-top: 24px; color: var(--muted); font-size: 12px; text-align: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">练习三 · 阶段 1 · 单模型版</div>
+    <h1>启名，取一个有来处的名字。</h1>
+    <p class="lead">告诉 AI 你的偏好，三组名字与寓意会像墨水一样，一字一句慢慢浮现。</p>
+    <section class="card">
+      <label for="requirement">起名需求</label>
+      <textarea id="requirement" maxlength="300" placeholder="例如：男孩、国风、简约，希望有书卷气"></textarea>
+      <div class="row">
+        <span class="hint">当前模型：豆包 · 火山方舟</span>
+        <button id="submit" type="button">生成三组名字</button>
+      </div>
+    </section>
+    <section class="card result" id="result" aria-live="polite">
+      <div class="result-head"><h2>起名方案</h2><span class="status" id="status"></span></div>
+      <pre id="output"></pre>
+    </section>
+    <footer>密钥只保存在服务端环境变量中，不会发送到浏览器。</footer>
+  </main>
+  <script>
+    const input = document.querySelector('#requirement');
+    const button = document.querySelector('#submit');
+    const result = document.querySelector('#result');
+    const output = document.querySelector('#output');
+    const status = document.querySelector('#status');
+    button.addEventListener('click', async () => {
+      const requirement = input.value.trim();
+      if (requirement.length < 2) { input.focus(); return; }
+      result.classList.add('visible'); output.textContent = ''; status.className = 'status'; status.textContent = '正在构思…'; button.disabled = true;
+      try {
+        const response = await fetch('/api/name', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ requirement }) });
+        if (!response.ok) { const data = await response.json().catch(() => ({})); throw new Error(data.error || '请求失败，请稍后再试'); }
+        const reader = response.body.getReader(); const decoder = new TextDecoder();
+        while (true) { const { value, done } = await reader.read(); if (done) break; output.textContent += decoder.decode(value, { stream: true }); }
+        output.textContent += decoder.decode(); status.textContent = '生成完成';
+      } catch (error) { status.className = 'status error'; status.textContent = error.message; }
+      finally { button.disabled = false; }
+    });
+  </script>
+</body>
+</html>
