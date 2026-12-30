@@ -1,0 +1,75 @@
+{
+  "base": "http://127.0.0.1:62507",
+  "errors": [],
+  "initial": {
+    "notice": "演示模式：当前返回内置示例，仅用于展示界面与流式交互，不调用真实 AI，也不会写入数据库。",
+    "noticeVisible": true,
+    "options": [
+      {
+        "text": "豆包 · doubao-seed-1-6-250615",
+        "disabled": false
+      },
+      {
+        "text": "DeepSeek · deepseek-chat",
+        "disabled": false
+      },
+      {
+        "text": "通义千问 · qwen-plus",
+        "disabled": false
+      },
+      {
+        "text": "Kimi · moonshot-v1-8k",
+        "disabled": false
+      }
+    ],
+    "summary": "4 个模型已就绪",
+    "history": [
+      {
+        "model": "豆包",
+        "names": [
+          "清漪",
+          "静姝",
+          "望舒"
+        ]
+      },
+      {
+        "model": "Kimi",
+        "names": [
+          "Ava",
+          "Claire",
+          "Iris"
+        ]
+      },
+      {
+        "model": "通义千问",
+        "names": [
+          "初晴",
+          "知夏",
+          "予安"
+        ]
+      }
+    ]
+  },
+  "mid": {
+    "status": "演示生成中 · 80 字",
+    "meta": "演示模式：正在播放内置示例片段…",
+    "chars": 82
+  },
+  "done": {
+    "status": "演示完成 · 模拟输出",
+    "pillClass": "status-pill is-warn",
+    "meta": "全文共 311 字 · 演示模式使用内置示例，未调用真实 AI，也未写入数据库。",
+    "metaClass": "result-meta is-warn",
+    "names": [
+      "景行",
+      "怀瑾",
+      "知远"
+    ],
+    "fullChars": 292,
+    "notice": "演示模式：当前返回内置示例，仅用于展示界面与流式交互，不调用真实 AI，也不会写入数据库。",
+    "noticeClass": "notice",
+    "copyVisible": true,
+    "submitDisabled": false
+  },
+  "ok": true
+}

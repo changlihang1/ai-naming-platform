@@ -4,6 +4,7 @@ import { buildMessages } from './_prompt.js';
 import { streamChatCompletion } from './_openai.js';
 import { saveNameHistory } from './_supabase.js';
 import { HttpError, publicErrorMessage, readJsonBody, sendJson, writeSse } from './_http.js';
+import { isDemoMode, streamDemoCompletion } from './_demo.js';
 
 const GENERATION_TIMEOUT_MS = 55_000;
 
@@ -32,7 +33,8 @@ export default async function handler(req, res) {
   const style = typeof payload.style === 'string' && payload.style ? payload.style : 'guofeng';
   if (!Object.hasOwn(STYLES, style)) return sendJson(res, 400, { error: '请选择有效的起名风格：国风、现代简约或英文名字' });
 
-  if (!config.apiKey) {
+  const demo = isDemoMode();
+  if (!config.apiKey && !demo) {
     return sendJson(res, 503, { error: `${config.label}尚未配置密钥，请先在服务端 .env 中填写对应环境变量` });
   }
 
@@ -57,16 +59,19 @@ export default async function handler(req, res) {
     'X-Content-Type-Options': 'nosniff',
   });
   res.flushHeaders?.();
-  writeSse(res, 'start', { model: modelKey, label: config.label, style });
+  writeSse(res, 'start', { model: modelKey, label: config.label, style, ...(demo ? { demo: true } : {}) });
 
   let result;
   try {
-    result = await streamChatCompletion({
-      config: { ...config, envName: `${modelKey.toUpperCase()}_API_KEY` },
-      messages,
-      signal,
-      onDelta: (text) => writeSse(res, 'delta', { content: text }),
-    });
+    const onDelta = (text) => writeSse(res, 'delta', { content: text });
+    result = demo
+      ? await streamDemoCompletion({ config, requirement, style, signal, onDelta })
+      : await streamChatCompletion({
+          config: { ...config, envName: `${modelKey.toUpperCase()}_API_KEY` },
+          messages,
+          signal,
+          onDelta,
+        });
   } catch (error) {
     if (clientGone) return;
     const timedOut = timeoutSignal.aborted;
@@ -78,6 +83,21 @@ export default async function handler(req, res) {
   }
 
   if (clientGone) return;
+
+  // 演示模式的内置示例不写数据库，done.saved 始终明确为 false，绝不伪装成已入库。
+  if (demo) {
+    writeSse(res, 'done', {
+      saved: false,
+      saveReason: 'demo_mode',
+      demo: true,
+      model: modelKey,
+      label: config.label,
+      style,
+      chars: [...result.text].length,
+    });
+    res.end();
+    return;
+  }
 
   let history;
   try {

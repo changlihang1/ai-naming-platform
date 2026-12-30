@@ -77,11 +77,11 @@ export function createModelConfigMap(env = process.env) {
 export const modelConfigMap = createModelConfigMap(process.env);
 
 /** 只返回可公开的元数据，绝不包含 apiKey / baseURL。 */
-export function listPublicModels(map = modelConfigMap) {
+export function listPublicModels(map = modelConfigMap, { demo = false } = {}) {
   return Object.entries(map).map(([key, config]) => ({
     key,
     label: config.label,
     model: config.model,
-    configured: Boolean(config.apiKey),
+    configured: Boolean(config.apiKey) || demo,
   }));
 }

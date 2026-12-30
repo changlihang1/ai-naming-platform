@@ -46,3 +46,10 @@ test('公开模型列表不包含 apiKey 或 baseURL', () => {
 test('拔高拓展登记了三种起名风格', () => {
   assert.deepEqual(Object.values(STYLES).map((style) => style.label), ['国风', '现代简约', '英文名字']);
 });
+
+test('演示模式可让四个模型下拉均显示已就绪，但不会凭空产生真实密钥', () => {
+  const map = createModelConfigMap({});
+  assert.ok(listPublicModels(map).every((m) => !m.configured));
+  assert.ok(listPublicModels(map, { demo: true }).every((m) => m.configured));
+  assert.ok(Object.values(map).every((m) => m.apiKey === ''));
+});

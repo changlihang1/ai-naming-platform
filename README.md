@@ -68,6 +68,15 @@ npm run dev
 
 浏览器打开终端显示的地址（默认 `http://127.0.0.1:3000`）。
 
+### 没有密钥时预览界面（演示模式）
+
+若暂时没有四家模型密钥，可临时设置 `DEMO_MODE=1` 再启动：页面顶部会明确显示“演示模式”，四个模型下拉可用，但返回的是 `api/_demo.js` 内置的示例文案，按小片段流式播放，供展示界面、SSE 交互和课程答辩演示使用；**它不是真实 AI 输出，也不会写 Supabase**，结果状态栏显示“演示完成 · 模拟输出 / 未写入数据库”。正式使用必须关闭 `DEMO_MODE`、配置真实密钥，届时自动走真实调用链。
+
+```powershell
+$env:DEMO_MODE='1'; npm run dev
+# 退出演示模式：Remove-Item Env:DEMO_MODE
+```
+
 `npm run dev` 使用项目自带的轻量 Node 服务；它和 Vercel Function 调用的是同一份 `api/*.js` 处理器。作业文档中的 Vercel CLI 本地方式为：
 
 ```powershell

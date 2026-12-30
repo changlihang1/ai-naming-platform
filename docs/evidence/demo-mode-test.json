@@ -1,0 +1,65 @@
+{
+  "mode": "DEMO_MODE=1, no API keys, no Supabase variables",
+  "modelsStatus": 200,
+  "models": [
+    {
+      "key": "doubao",
+      "label": "豆包",
+      "model": "doubao-seed-1-6-250615",
+      "configured": true
+    },
+    {
+      "key": "deepseek",
+      "label": "DeepSeek",
+      "model": "deepseek-chat",
+      "configured": true
+    },
+    {
+      "key": "qwen",
+      "label": "通义千问",
+      "model": "qwen-plus",
+      "configured": true
+    },
+    {
+      "key": "kimi",
+      "label": "Kimi",
+      "model": "moonshot-v1-8k",
+      "configured": true
+    }
+  ],
+  "modelsDemoFlag": true,
+  "historyStatus": 200,
+  "historyEnabled": true,
+  "historyDemo": true,
+  "historyCount": 3,
+  "generateStatus": 200,
+  "contentType": "text/event-stream; charset=utf-8",
+  "rawReads": 52,
+  "firstReadAtMs": 7,
+  "lastReadAtMs": 2343,
+  "startEvent": {
+    "event": "start",
+    "data": {
+      "model": "doubao",
+      "label": "豆包",
+      "style": "guofeng",
+      "demo": true
+    }
+  },
+  "deltaCount": 51,
+  "fullAnswerChars": 253,
+  "firstWords": "1. 清漪｜qīng yī\n寓意：出自《诗经·魏风·伐檀》“河水清且涟猗",
+  "lastEvent": {
+    "event": "done",
+    "data": {
+      "saved": false,
+      "saveReason": "demo_mode",
+      "demo": true,
+      "model": "doubao",
+      "label": "豆包",
+      "style": "guofeng",
+      "chars": 253
+    }
+  },
+  "ok": true
+}

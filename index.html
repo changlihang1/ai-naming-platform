@@ -538,6 +538,7 @@
 
       const STYLE_LABELS = { guofeng: '国风', modern: '现代简约', english: '英文名字' };
       const MAX_LENGTH = 300;
+      const DEMO_NOTICE = '演示模式：当前返回内置示例，仅用于展示界面与流式交互，不调用真实 AI，也不会写入数据库。';
       const $ = (selector) => document.querySelector(selector);
       const els = {
         requirement: $('#requirement'), charCount: $('#charCount'), fieldError: $('#fieldError'), notice: $('#notice'),
@@ -548,7 +549,7 @@
         resultModel: $('#resultModel'), resultStyle: $('#resultStyle'), resultText: $('#resultText'), resultScroll: $('#resultScroll'),
         resultMeta: $('#resultMeta'), statusPill: $('#statusPill'), statusText: $('#statusText'),
       };
-      const state = { models: [], modelLabels: new Map(), generating: false, controller: null, content: '', lastResult: null };
+      const state = { models: [], modelLabels: new Map(), generating: false, controller: null, content: '', lastResult: null, demo: false };
 
       function setStatus(kind, text) {
         els.statusPill.className = `status-pill is-${kind}`;
@@ -665,7 +666,8 @@
         const preferred = ready.find((model) => model.key === previous) || ready[0];
         if (preferred) {
           els.modelSelect.value = preferred.key;
-          hideNotice();
+          if (state.demo) showNotice(DEMO_NOTICE);
+          else hideNotice();
         } else {
           showNotice('服务端还没有可用的模型密钥。请把 .env.example 复制为 .env，填好密钥后重启服务。');
         }
@@ -680,6 +682,7 @@
           const data = await response.json();
           if (!Array.isArray(data.models) || !data.models.length) throw new Error('empty models');
           state.models = data.models;
+          state.demo = data.demo === true;
           populateModels();
         } catch {
           state.models = [];
@@ -722,8 +725,8 @@
           state.content += data.content;
           renderGenerated(els.resultText, state.content, true);
           const count = [...state.content].length;
-          setStatus('writing', `正在落笔 · ${count} 字`);
-          setResultMeta('名字正带着寓意，一字一句慢慢成形…');
+          setStatus('writing', `${state.demo ? '演示生成中' : '正在落笔'} · ${count} 字`);
+          setResultMeta(state.demo ? '演示模式：正在播放内置示例片段…' : '名字正带着寓意，一字一句慢慢成形…');
           // 跟随最新文字；用户若手动向上翻阅则不强制拉回底部。
           const nearBottom = els.resultScroll.scrollHeight - els.resultScroll.scrollTop - els.resultScroll.clientHeight < 90;
           if (nearBottom) els.resultScroll.scrollTop = els.resultScroll.scrollHeight;
@@ -756,7 +759,8 @@
           return;
         }
         setFieldError('');
-        hideNotice();
+        if (state.demo) showNotice(DEMO_NOTICE);
+        else hideNotice();
         const style = selectedStyle();
         state.generating = true;
         state.content = '';
@@ -765,7 +769,7 @@
         state.controller = controller;
         setFormBusy(true);
         beginResultView(requirement, modelInfo, style);
-        setStatus('writing', '正在连接模型');
+        setStatus('writing', state.demo ? '演示模式 · 准备示例' : '正在连接模型');
         if (window.matchMedia('(max-width: 900px)').matches) els.resultPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
         let tracker = { done: null, error: null };
@@ -810,6 +814,9 @@
             setStatus('done', '已完成 · 已存入档案');
             setResultMeta(`全文共 ${tracker.done.chars} 字 · 已妥帖收入「起名档案」`);
             loadHistory();
+          } else if (tracker.done.saveReason === 'demo_mode') {
+            setStatus('warn', '演示完成 · 模拟输出');
+            setResultMeta(`全文共 ${tracker.done.chars} 字 · 演示模式使用内置示例，未调用真实 AI，也未写入数据库。`, 'warn');
           } else if (tracker.done.saveReason === 'history_not_configured') {
             setStatus('warn', '已生成 · 历史未开启');
             setResultMeta(`全文共 ${tracker.done.chars} 字 · 尚未配置 Supabase，本次未保存历史记录。`, 'warn');
