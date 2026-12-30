@@ -202,7 +202,7 @@ npm test
 **2026-12-30 继续操作后的真实云端状态**
 
 - GitHub：`https://github.com/changlihang1/ai-naming-platform` 的 `main` 已包含最终代码与演示模式提交 `a20f3c7`，保留 `fb3eb8e → f9b2c75 → a20f3c7` 三次开发提交（其后仅有 README 与部署证据的文档更新）；原远端 main `821c4fc` 已备份到分支 `archive/pre-final`。仓库中没有任何真实密钥。
-- Vercel：已在真实账号下创建项目 `changlihang2/ai-naming-platform` 并连接上述 GitHub 仓库；最终 Production 部署 ID `ai-naming-platform-odhy3pv2p-changlihang2.vercel.app`，Production 别名 **https://ai-naming-platform-mocha.vercel.app**。CLI 构建日志显示 `Build Completed in /vercel/output [2s]`、`✓ Ready in 12s`，Vercel 控制台的 Production Deployment 缩略图来自本项目界面，状态显示 Ready、Function Invocations 正常、Error Rate 0%。
+- Vercel：已在真实账号下创建项目 `changlihang2/ai-naming-platform` 并连接上述 GitHub 仓库；最终由 GitHub `main` 自动构建的 Current Production 为 `ai-naming-platform-q2r778oon-changlihang2.vercel.app`（`dpl_HJDbUpd1neZuLACSZtEEuK1CSmkC`），Production 别名 **https://ai-naming-platform-mocha.vercel.app**。`vercel inspect` 显示 target=production、status=Ready、3 个 API 函数均已构建（iad1）；最初 CLI 直接部署的 `odhy3pv2p` 也已 Ready。控制台的 Production Deployment 缩略图来自本项目界面，状态 Ready、Function Invocations 正常、Error Rate 0%。
 - Production 环境变量目前只有 `DEMO_MODE=1`（以 Secret 保存）。因此四个模型按钮可演示流式界面，但返回内置示例、历史为三条静态演示档案，不调用四家真实平台、不读写真实 Supabase。页面提示“演示模式 / 演示完成 · 模拟输出”是该模式的一部分，绝非真实 AI 结果。
 - 网络说明：本机对 `*.vercel.app` 的系统 DNS/直连受限，自动 HTTP 探测出现 `ERR_CONNECTION_TIMED_OUT`；Vercel 控制台、部署/构建日志与 Dashboard 显示已上线并记录到页面和函数请求。请在普通浏览器/手机网络打开公开地址复验外网可达性；本交付不伪造从本机发出的公网响应结果。
 

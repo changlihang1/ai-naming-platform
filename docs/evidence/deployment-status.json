@@ -15,9 +15,11 @@
     "project": "ai-naming-platform",
     "projectId": "prj_1KPLUQfU8RXF9aDQlpN11IpWDNCO",
     "connectedGitHubRepository": "https://github.com/changlihang1/ai-naming-platform",
-    "productionDeployment": "https://ai-naming-platform-odhy3pv2p-changlihang2.vercel.app",
+    "initialCliProductionDeployment": "https://ai-naming-platform-odhy3pv2p-changlihang2.vercel.app",
+    "finalGithubTriggeredProductionDeployment": "https://ai-naming-platform-q2r778oon-changlihang2.vercel.app",
     "productionAlias": "https://ai-naming-platform-mocha.vercel.app",
-    "deploymentId": "2MgGUSXDCkJqqJ9jvF16MxEDDm2u",
+    "initialCliDeploymentId": "2MgGUSXDCkJqqJ9jvF16MxEDDm2u",
+    "finalVerifiedDeploymentId": "dpl_HJDbUpd1neZuLACSZtEEuK1CSmkC",
     "status": "Ready",
     "target": "production",
     "build": {
@@ -28,6 +30,9 @@
       "readyResult": "✓ Ready in 12s",
       "aliased": "https://ai-naming-platform-mocha.vercel.app"
     },
+    "finalVerifiedAtLocal": "2026-12-30T21:28:00+08:00",
+    "finalSources": ["GitHub main commit 9bbf942 triggered automatic preview and production builds", "vercel ls: READY Production (Current) q2r778oon; READY Preview j2f1wrox6", "vercel inspect: target production, status Ready, build duration 8s, aliases ai-naming-platform-mocha / ai-naming-platform-changlihang2 / ai-naming-platform-git-main-changlihang2", "built functions: api/history, api/models, api/name all lambda iad1"],
+    "finalAliases": ["https://ai-naming-platform-mocha.vercel.app", "https://ai-naming-platform-changlihang2.vercel.app", "https://ai-naming-platform-git-main-changlihang2.vercel.app"],
     "environmentVariableNamesOnly": ["DEMO_MODE"],
     "demoMode": true,
     "realModelKeysConfigured": false,
