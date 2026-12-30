@@ -3,6 +3,9 @@
 > 赠一名，愿一生有光。  
 > 基于《练习三：AI 起名平台（豆包项目模式）》完成的课程实验项目：从单模型豆包版出发，重构成 `modelConfigMap` 驱动的四模型切换版，支持 SSE 流式输出、三种起名风格与 Supabase 历史记录。
 
+> **线上演示地址：** <https://ai-naming-platform-mocha.vercel.app>  
+> 当前 Production 环境变量仅设置了 `DEMO_MODE=1`（无真实模型/Supabase 密钥），公开页面会明确显示“演示模式”，返回 `api/_demo.js` 内置示例，不代表真实 AI 输出。
+
 ![完成一次起名后的桌面端页面](./docs/screenshots/04-doubao-full.png)
 
 > 截图来自本地离线演示：用 OpenAI 兼容的模拟上游和内存版 PostgREST 驱动真实 Edge 浏览器与真实前端代码，不代表真实平台已返回该内容。详细完成状态见文末“交付边界”。
@@ -85,7 +88,7 @@ npx vercel dev --yes
 npm run vercel:dev
 ```
 
-> 本次自动化环境里 `vercel dev` 未跑通：CLI 在启动阶段需要从网络安装构建器并创建符号链接，沙箱权限/网络使其停在准备阶段，详见交付说明。项目代码的本地预览、API、SSE、数据库写入与页面交互均已用相同处理器和真实 Edge 浏览器验证；真实 Vercel 云端构建仍需在你的正常网络与账号环境中完成。
+> 开发阶段在沙箱里尝试 `vercel dev` 时曾卡在构建器准备阶段；后续已通过设备授权完成 Vercel CLI 登录并直接用 `vercel --prod --yes` 在真实 Vercel 云端完成构建与部署（Production Ready），见第十节。日常无网络负担的预览仍可用 `npm run dev`，其调用同一组 API 处理器。
 
 ## 4. 环境变量
 
@@ -178,11 +181,12 @@ data: {"saved":true,"model":"doubao","label":"豆包","style":"guofeng","chars":
 npm test
 ```
 
-本项目在本地以 Node 内置测试运行器执行 **16 个测试全部通过**：
+本项目在本地以 Node 内置测试运行器执行 **20 个测试全部通过**（增加公开演示模式后的最终结果，耗时约 3.8 秒）：
 
 - `tests/sse.test.js`：逐字节切断中文、CRLF、多行 data、注释/心跳、`[DONE]` 之后忽略、错误/非法JSON/安全拦截映射、无供应商分支检查。
 - `tests/config.test.js`：四模型配置、默认地址、密钥别名、未配置状态、公开列表脱敏、三风格。
 - `tests/integration.test.js`：真实 Node HTTP 处理器 + 模拟 OpenAI SSE 上游 + 模拟 Supabase PostgREST，验证豆包流式多分片、停止在尾片之前到达、四模型凭据/地址/模型各走正确配置、三种风格、校验、错误脱敏、历史倒序/limit/字段一致性。
+- `tests/demo.test.js`：`DEMO_MODE=1` 才启用的安全开关、三风格×性别演示文案、逐片流式/中止、静态示例档案；手工 HTTP 冒烟见 `docs/evidence/demo-mode-test.json`，真实 Edge 演示模式截图与断言见 `docs/evidence/demo-browser-e2e.json`（状态明确为“演示完成 · 模拟输出”，`done.saved=false`、`saveReason=demo_mode`）。
 
 进一步用真实 **Edge + Playwright** 打开本地预览，前端四模型下拉和三种风格逐一点击生成，观测到：
 
@@ -193,34 +197,40 @@ npm test
 
 证据文件：[`docs/evidence/ui-e2e.json`](./docs/evidence/ui-e2e.json)。所有截图见 [`docs/screenshots`](./docs/screenshots)。**截图/自动化中的数据来自模拟供应商与模拟数据库，只证明软件行为，不等于真实平台 API 已调用。**
 
-## 9. 真正上线到 Vercel 的步骤（需要你的账号）
+## 9. 已完成的 GitHub 同步、Vercel 部署与正式模型接入步骤
 
-本次会话的 Edge 处于未登录 GitHub 的状态，环境也没有四家模型密钥、Supabase 项目或 Vercel 登录凭据；没有替你注册账号、购买额度或生成密钥。因此云端部署尚未执行。你登录后可按以下步骤完成最后一段：
+**2026-12-30 继续操作后的真实云端状态**
+
+- GitHub：`https://github.com/changlihang1/ai-naming-platform` 的 `main` 已包含最终代码与演示模式提交 `a20f3c7`，保留 `fb3eb8e → f9b2c75 → a20f3c7` 三次开发提交（其后仅有 README 与部署证据的文档更新）；原远端 main `821c4fc` 已备份到分支 `archive/pre-final`。仓库中没有任何真实密钥。
+- Vercel：已在真实账号下创建项目 `changlihang2/ai-naming-platform` 并连接上述 GitHub 仓库；最终 Production 部署 ID `ai-naming-platform-odhy3pv2p-changlihang2.vercel.app`，Production 别名 **https://ai-naming-platform-mocha.vercel.app**。CLI 构建日志显示 `Build Completed in /vercel/output [2s]`、`✓ Ready in 12s`，Vercel 控制台的 Production Deployment 缩略图来自本项目界面，状态显示 Ready、Function Invocations 正常、Error Rate 0%。
+- Production 环境变量目前只有 `DEMO_MODE=1`（以 Secret 保存）。因此四个模型按钮可演示流式界面，但返回内置示例、历史为三条静态演示档案，不调用四家真实平台、不读写真实 Supabase。页面提示“演示模式 / 演示完成 · 模拟输出”是该模式的一部分，绝非真实 AI 结果。
+- 网络说明：本机对 `*.vercel.app` 的系统 DNS/直连受限，自动 HTTP 探测出现 `ERR_CONNECTION_TIMED_OUT`；Vercel 控制台、部署/构建日志与 Dashboard 显示已上线并记录到页面和函数请求。请在普通浏览器/手机网络打开公开地址复验外网可达性；本交付不伪造从本机发出的公网响应结果。
+
+**接入真实 AI 与正式数据库时按下列步骤**
 
 1. **建库**：登录 [Supabase](https://supabase.com)，新建项目 → SQL Editor 执行 `supabase/schema.sql` → 运行 `supabase/verify.sql` 核对 RLS 与权限 → 在 Project Settings/API Keys 取得 URL、anon key、service_role key。
-2. **本地真实联调**：在 `.env` 填四家模型密钥、各自可用模型 ID 和 Supabase 三个值；`npm run dev`；依次测试四个模型和三种风格，确认页面显示“已完成 · 已存入档案”，并在 Supabase Table Editor 看到 `name_history` 新行。
-3. **推送 GitHub**：在 GitHub 新建空仓库（不要勾选 README/gitignore），然后在本项目目录执行：
+2. **本地真实联调**：在 `.env` 填四家模型密钥、各自可用模型 ID 和 Supabase 三个值，确认不设 `DEMO_MODE`（或设为 `0`）；`npm run dev`；依次测试四个模型和三种风格，确认页面显示“已完成 · 已存入档案”，并在 Supabase Table Editor 看到 `name_history` 新行。
+3. **推送到已经同步的 GitHub 仓库**：本项目目录执行：
    ```powershell
-   git remote add origin https://github.com/<你的用户名>/<仓库名>.git
-   git push -u origin main
+   git status
+   git push origin main
    ```
    `.env` 已被忽略，`.env.example` 只有占位符。推送前可用 `git status --ignored --short`、`git ls-files | Select-String env` 核对没有真实密钥被追踪。若历史上误提交过 key，要立刻在平台吊销并轮换，仅删文件不够。
-4. **导入 Vercel**：登录 [Vercel](https://vercel.com)，Add New → Project → Import Git Repository → 选这个仓库。Framework Preset 选 Other；Build Command 留空、Output Directory 留默认、Install Command `npm install`；不要修改根目录。
-5. **配置环境变量**：在导入页或 Project Settings → Environment Variables，对 Production/Preview/Development 填入与本地一致的四家模型 key/model、`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`（以及调试兼容的 anon key，如需要）。不能把 `.env` 提交代替环境变量。
-6. **部署验证**：点击 Deploy，得到 `https://<项目>.vercel.app`；打开公开地址测试四模型、流式、历史保存；用浏览器开发者工具 Network 确认 `/api/models` 不返回 key、`/api/name` 是 `text/event-stream`。Vercel 部署后若超时/预算不足，检查函数 Region、`maxDuration` 与平台额度。
-7. **部署后排错顺序**：模型列表里某项不可用 → 看对应 `*_API_KEY`/`*_MODEL` 与平台模型权限；名字生成但历史未保存 → 查是否存在 `SUPABASE_SERVICE_ROLE_KEY`、是否执行了 schema、键是否填成 anon 且 RLS 拒绝；报 401/403 看密钥；报 404 看模型 ID/地址；409/429 看额度与限流。
+4. **在已创建的 Vercel 项目配置真实变量**：Project Settings → Environment Variables 为 Production 添加四家模型 key/model、`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`（以及调试兼容的 anon key，如需要），并删除/关闭 `DEMO_MODE`。可用 `vercel env add NAME production --value ... --yes` 或 Dashboard；不要把真实值写入 Git。
+5. **重新部署验证**：向 GitHub main 推送新提交会自动 Deploy，或本地执行 `vercel --prod --yes`。打开 https://ai-naming-platform-mocha.vercel.app 测试四模型、三风格、流式、历史保存；页面不应再显示演示模式，用开发者工具 Network 确认 `/api/models` 不返回 key、`/api/name` 为 `text/event-stream`。Vercel 部署后若超时/预算不足，检查函数 Region、`maxDuration` 与平台额度。
+6. **排错**：模型列表里某项不可用 → 看对应 `*_API_KEY`/`*_MODEL` 与平台模型权限；名字生成但历史未保存 → 查是否存在 `SUPABASE_SERVICE_ROLE_KEY`、是否执行了 schema、键是否填成 anon 且 RLS 拒绝；报 401/403 看密钥；报 404 看模型 ID/地址；409/429 看额度与限流。
 
 ## 10. 交付边界（如实说明）
 
 **已完成并验证**
-- 阶段1单模型版及 Git 历史；
-- 阶段2四模型配置化重构、三风格拓展、SSE 流式 UI 与历史档案；
-- Supabase 正式 SQL、权限设计、本地模拟端到端测试、真实 Edge 交互与截图；
-- 本实验报告。
+- 阶段1单模型版及 Git 历史；阶段2四模型配置化重构、三风格拓展、SSE 流式 UI 与历史档案；
+- Supabase 正式 SQL、权限设计、本地模拟端到端测试、真实 Edge 交互与截图；增加明确标注的公开演示模式并完成 20 项自动测试、演示接口冒烟与真实 Edge 演示截图；
+- **GitHub 推送完成**：公开仓库 `changlihang1/ai-naming-platform`，`main` 已包含最终代码提交 `a20f3c7`（后续仅追加文档与证据）；**Vercel 云端构建与部署 Ready**：Production 域名 `https://ai-naming-platform-mocha.vercel.app`；
+- 本实验报告（含后续云端部署补充记录）。
 
-**未在真实云账号中执行**
-- 四家模型真实 API Key 调用：无密钥；所有模型输出截图均来自本地模拟上游。
+**仍待真实密钥，当前线上不是正式 AI 版本**
+- 四家模型真实 API Key 调用：无可用的真实密钥；当前 Production 只设置 `DEMO_MODE=1`，线上返回内置示例并明确标注“演示完成 · 模拟输出”，所有名字/截图都不是真实模型生成。
 - 真实 Supabase 云端建表/写入：无项目凭据；历史读写通过模拟 PostgREST 验证了与 `@supabase/supabase-js` 的请求形状。
-- 真实 GitHub 推送、Vercel 云端部署与公网访问：Edge 未登录 GitHub，环境无 Vercel 账号凭据；另外本次沙箱内 `vercel dev` CLI 因构建器下载/Windows 符号链接权限未能启动，已使用同一批 API 处理器的本地 Node 服务完成验证。
+- 真实公网响应：本机对 Vercel 域名的 DNS/直连受限，未能在本机完成标准 HTTP 抓取；以 Vercel 控制台 Ready 状态、部署日志与 Dashboard 页面/函数调用记录为云端交付证据，请在正常网络打开公开地址复核。
 
-报告中不会把模拟结果写成真实云端结果。拿到你的账号环境后，按第 9 节执行即可完成最后云端验收。
+报告不会把演示模式说成调用真实 AI，也不会声称真实 Supabase 已建表。接入密钥后按第 9 节关闭 `DEMO_MODE` 重新部署，即可从演示版升级到真实模型版。

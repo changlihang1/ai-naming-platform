@@ -1,0 +1,51 @@
+{
+  "recordedAtLocal": "2026-12-30T21:20:00+08:00",
+  "operator": "authorized session using the user's existing GitHub/Vercel browser login and Vercel CLI device authorization",
+  "github": {
+    "repository": "https://github.com/changlihang1/ai-naming-platform",
+    "defaultBranch": "main",
+    "finalCodeCommit": "a20f3c7",
+    "history": ["fb3eb8e", "f9b2c75", "a20f3c7"],
+    "backupOfPreviousMain": "archive/pre-final (821c4fc)",
+    "finalBranchAlias": "qiming-final",
+    "containsRealSecrets": false
+  },
+  "vercel": {
+    "scope": "changlihang2",
+    "project": "ai-naming-platform",
+    "projectId": "prj_1KPLUQfU8RXF9aDQlpN11IpWDNCO",
+    "connectedGitHubRepository": "https://github.com/changlihang1/ai-naming-platform",
+    "productionDeployment": "https://ai-naming-platform-odhy3pv2p-changlihang2.vercel.app",
+    "productionAlias": "https://ai-naming-platform-mocha.vercel.app",
+    "deploymentId": "2MgGUSXDCkJqqJ9jvF16MxEDDm2u",
+    "status": "Ready",
+    "target": "production",
+    "build": {
+      "machine": "Washington, D.C., USA (East) — iad1",
+      "framework": "other / zero-config Vercel Node functions",
+      "vercelCli": "69.10.0",
+      "result": "Build Completed in /vercel/output [2s]",
+      "readyResult": "✓ Ready in 12s",
+      "aliased": "https://ai-naming-platform-mocha.vercel.app"
+    },
+    "environmentVariableNamesOnly": ["DEMO_MODE"],
+    "demoMode": true,
+    "realModelKeysConfigured": false,
+    "realSupabaseConfigured": false
+  },
+  "runtimeVerification": {
+    "localDemoApi": {
+      "evidence": "docs/evidence/demo-mode-test.json",
+      "result": "51 delta events over about 2.3s; full 253 chars; done.saved=false; done.saveReason=demo_mode"
+    },
+    "localDemoBrowserEdge": {
+      "evidence": "docs/evidence/demo-browser-e2e.json",
+      "result": "notice clearly shown; four options enabled; mid state '演示生成中 · 80 字'; final '演示完成 · 模拟输出'; metadata says not written to database"
+    },
+    "directHttpFromThisMachine": {
+      "ok": false,
+      "reason": "Local DNS/egress for *.vercel.app is restricted/hijacked; Node fetch and Edge direct navigation timed out. Vercel Dashboard and CLI deployment API were reachable and reported the project Ready.",
+      "notClaimed": "No fabricated HTTP response body from the public domain."
+    }
+  }
+}
