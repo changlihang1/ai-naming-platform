@@ -1,0 +1,48 @@
+﻿{
+  "httpStatus": 200,
+  "contentType": "text/plain; charset=utf-8",
+  "receivedChunks": 24,
+  "firstChunkAtMs": 0,
+  "lastChunkAtMs": 703,
+  "streamedAnswerMatches": true,
+  "answerChars": 142,
+  "upstreamCalls": [
+    {
+      "url": "/api/v3/chat/completions",
+      "auth": "Bearer test-doubao-key",
+      "model": "doubao-mock",
+      "stream": true,
+      "roleCount": 2
+    }
+  ],
+  "savedRows": [
+    {
+      "method": "POST",
+      "url": "/rest/v1/name_history",
+      "body": {
+        "user_requirement": "男孩、国风、简约，希望有书卷气",
+        "name_result": "1. 景行\n读音：jǐng xíng。出自《诗经·小雅》“高山仰止，景行行止”，指光明正大的德行。\n\n2. 怀瑾\n读音：huái jǐn。出自《楚辞·九章》“怀瑾握瑜兮”，比喻怀有美玉般纯洁的品格。\n\n3. 知远\n读音：zhī yuǎn。取“宁静致远”之意，愿孩子目光长远、笃定从容。",
+        "model_name": "doubao-mock"
+      },
+      "authPresent": true
+    }
+  ],
+  "piecePreview": [
+    {
+      "atMs": 0,
+      "chars": 6
+    },
+    {
+      "atMs": 18,
+      "chars": 6
+    },
+    {
+      "atMs": 49,
+      "chars": 6
+    },
+    {
+      "atMs": 80,
+      "chars": 6
+    }
+  ]
+}

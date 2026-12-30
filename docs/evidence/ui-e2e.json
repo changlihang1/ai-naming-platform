@@ -1,0 +1,270 @@
+{
+  "baseURL": "http://127.0.0.1:59623",
+  "errors": [],
+  "initial": {
+    "title": "启名 · 给每一个名字一个来处",
+    "viewport": [
+      1440,
+      1200
+    ],
+    "docHeight": 1548,
+    "horizontalOverflow": false,
+    "models": [
+      {
+        "text": "豆包 · doubao-mock",
+        "value": "doubao",
+        "disabled": false
+      },
+      {
+        "text": "DeepSeek · deepseek-mock",
+        "value": "deepseek",
+        "disabled": false
+      },
+      {
+        "text": "通义千问 · qwen-mock",
+        "value": "qwen",
+        "disabled": false
+      },
+      {
+        "text": "Kimi · kimi-mock",
+        "value": "kimi",
+        "disabled": false
+      }
+    ],
+    "modelSummary": "4 个模型已就绪",
+    "status": "静候落笔",
+    "historyCount": 3,
+    "historyNames": [
+      {
+        "requirement": "女孩，现代简约，希望名字干净明亮",
+        "names": [
+          "初晴",
+          "知夏",
+          "予安"
+        ],
+        "model": "通义千问"
+      },
+      {
+        "requirement": "独立自信的女生英文名，简洁好读，寓意积极",
+        "names": [
+          "Mia",
+          "Celia",
+          "Joy"
+        ],
+        "model": "Kimi"
+      },
+      {
+        "requirement": "女孩，温婉、诗意，名字最好有古典文学出处",
+        "names": [
+          "清漪",
+          "静姝",
+          "望舒"
+        ],
+        "model": "豆包"
+      }
+    ],
+    "styles": [
+      "国风",
+      "现代简约",
+      "英文名字"
+    ],
+    "bodyTextLength": 771
+  },
+  "beforeClick": {
+    "text": "男孩、国风、简约，希望有书卷气",
+    "count": "15 / 300",
+    "style": "guofeng"
+  },
+  "mid": {
+    "status": "正在落笔 · 105 字",
+    "streaming": true,
+    "renderedChars": 107,
+    "nameCards": 1,
+    "meta": "名字正带着寓意，一字一句慢慢成形…",
+    "copyVisible": false,
+    "stopVisible": true,
+    "submitDisabled": true
+  },
+  "afterDoubao": {
+    "status": "已完成 · 已存入档案",
+    "pillClass": "status-pill is-done",
+    "streaming": false,
+    "text": [
+      "1.\n景行\njǐng xíng",
+      "寓意：出自《诗经·小雅》“高山仰止，景行行止”，景行指光明正大的德行，也有大道、正路之意。",
+      "推荐：读音清朗，字形简净；“景”含日光与远景，“行”有笃行之态，书卷气与男孩的明朗气质兼得。",
+      "2.\n怀瑾\nhuái jǐn",
+      "寓意：出自《楚辞·九章》“怀瑾握瑜兮”，瑾、瑜皆为美玉，比喻怀有纯洁美好的品德。",
+      "推荐：温润而不柔弱，含蓄而有分量。简约两字，把古典的珍重与少年的赤诚藏进名字里。",
+      "3.\n知远\nzhī yuǎn",
+      "寓意：化用诸葛亮《诫子书》“非淡泊无以明志，非宁静无以致远”，知而能远，寓意见识通达、志存高远。",
+      "推荐：笔画利落，读来沉稳舒展；既有现代简约的清爽，也保留了国风“致远”的余韵。"
+    ],
+    "fullText": "1.\n景行\njǐng xíng\n\n寓意：出自《诗经·小雅》“高山仰止，景行行止”，景行指光明正大的德行，也有大道、正路之意。\n\n推荐：读音清朗，字形简净；“景”含日光与远景，“行”有笃行之态，书卷气与男孩的明朗气质兼得。\n\n2.\n怀瑾\nhuái jǐn\n\n寓意：出自《楚辞·九章》“怀瑾握瑜兮”，瑾、瑜皆为美玉，比喻怀有纯洁美好的品德。\n\n推荐：温润而不柔弱，含蓄而有分量。简约两字，把古典的珍重与少年的赤诚藏进名字里。\n\n3.\n知远\nzhī yuǎn\n\n寓意：化用诸葛亮《诫子书》“非淡泊无以明志，非宁静无以致远”，知而能远，寓意见识通达、志存高远。\n\n推荐：笔画利落，读来沉稳舒展；既有现代简约的清爽，也保留了国风“致远”的余韵。",
+    "names": [
+      "景行",
+      "怀瑾",
+      "知远"
+    ],
+    "meta": "全文共 311 字 · 已妥帖收入「起名档案」",
+    "requirementShown": "男孩、国风、简约，希望有书卷气",
+    "modelTag": "模型 · 豆包",
+    "styleTag": "风格 · 国风",
+    "copyVisible": true,
+    "stopVisible": false,
+    "submitDisabled": false,
+    "textareaReadOnly": false,
+    "historyCount": 4,
+    "newestHistory": "豆包\n12/23 20:05\n\n男孩、国风、简约，希望有书卷气\n\n景行\n怀瑾\n知远\n展开名字与寓意",
+    "docHeight": 1698
+  },
+  "copyLabel": "已复制方案",
+  "clipboardMatches": "1. 景行｜jǐng xíng\r\n寓意：出自《诗经·小雅》“高山仰止，景行行止”，景行指光明正大的德",
+  "more": [
+    {
+      "status": "已完成 · 已存入档案",
+      "text": "1.\n云舟\nyún zhōu\n\n寓意：如一叶轻舟行于云水之间，寓意愿你自在从容，也有乘风远行的勇气。\n\n推荐：清朗疏阔，现代而不失诗意，适合追求简约气质的男孩。\n\n2.\n望舒\nwàng shū\n\n寓意：古代神话中为月亮驾车的女神，也指名士的高洁风骨。\n\n推荐：优雅大气，读音舒展，在现代语境中依然清新。\n\n3.\n嘉树\njiā shù\n\n寓意：出自《楚辞》“后皇嘉树，橘徕服兮”，赞美挺拔美好的树木。\n\n推荐：端正温厚，寓意品格美好、茁壮成长。",
+      "modelTag": "模型 · DeepSeek",
+      "styleTag": "风格 · 现代简约",
+      "names": [
+        "云舟",
+        "望舒",
+        "嘉树"
+      ],
+      "meta": "全文共 215 字 · 已妥帖收入「起名档案」",
+      "historyCount": 5,
+      "historyModels": [
+        "DeepSeek",
+        "豆包",
+        "通义千问",
+        "Kimi",
+        "豆包"
+      ]
+    },
+    {
+      "status": "已完成 · 已存入档案",
+      "text": "1.\n一诺\nyī nuò\n\n寓意：取“一诺千金”之意，重信守诺，言行有分量。\n\n推荐：简洁有力，现代感强，读来干脆明亮。\n\n2.\n清禾\nqīng hé\n\n寓意：清风拂过禾苗，意象自然清新，充满生长的力量。\n\n推荐：柔和耐听，简约而不单调。\n\n3.\n星野\nxīng yě\n\n寓意：旷野上的星光，寓意心怀辽阔，也能保有自己的光亮。\n\n推荐：现代而浪漫，适合追求清朗气质的名字。",
+      "modelTag": "模型 · 通义千问",
+      "styleTag": "风格 · 现代简约",
+      "names": [
+        "一诺",
+        "清禾",
+        "星野"
+      ],
+      "meta": "全文共 180 字 · 已妥帖收入「起名档案」",
+      "historyCount": 6,
+      "historyModels": [
+        "通义千问",
+        "DeepSeek",
+        "豆包",
+        "通义千问",
+        "Kimi",
+        "豆包"
+      ]
+    },
+    {
+      "status": "已完成 · 已存入档案",
+      "text": "1.\nAva\nAY-vuh\n\n寓意：简洁、优雅，带有生命与活力的联想。\n\n推荐：两个音节好读易记，自信大方，适合独立开朗的女生。\n\n2.\nClaire\nklair\n\n寓意：源自法语，意为明亮、清澈。\n\n推荐：知性而温柔，拼写直观，适合希望名字有书卷气的孩子。\n\n3.\nIris\nEYE-ris\n\n寓意：源自希腊语，意为彩虹，也是鸢尾花的名字。\n\n推荐：短小有辨识度，寓意多彩与希望，清新而坚定。",
+      "modelTag": "模型 · Kimi",
+      "styleTag": "风格 · 英文名字",
+      "names": [
+        "Ava",
+        "Claire",
+        "Iris"
+      ],
+      "meta": "全文共 191 字 · 已妥帖收入「起名档案」",
+      "historyCount": 6,
+      "historyModels": [
+        "Kimi",
+        "通义千问",
+        "DeepSeek",
+        "豆包",
+        "通义千问",
+        "Kimi"
+      ]
+    }
+  ],
+  "expandedHistory": {
+    "open": true,
+    "summaryText": "收起名字与寓意",
+    "detailNames": [
+      "Ava",
+      "Claire",
+      "Iris"
+    ],
+    "docHeight": 2108
+  },
+  "mobile": {
+    "viewport": [
+      390,
+      844
+    ],
+    "scrollWidth": 390,
+    "horizontalOverflow": false,
+    "docHeight": 3284,
+    "buttonRect": {
+      "x": 34,
+      "y": 1036,
+      "w": 153,
+      "h": 54
+    }
+  },
+  "upstreamRequestCount": 4,
+  "upstreamPaths": [
+    "/doubao/chat/completions",
+    "/deepseek/chat/completions",
+    "/qwen/chat/completions",
+    "/kimi/chat/completions"
+  ],
+  "dbRows": [
+    {
+      "id": 101,
+      "user_requirement": "女孩，温婉、诗意，名字最好有古典文学出处",
+      "model_name": "doubao-mock",
+      "resultLength": 253,
+      "created_at": "2026-12-23T09:05:04.104Z"
+    },
+    {
+      "id": 102,
+      "user_requirement": "独立自信的女生英文名，简洁好读，寓意积极",
+      "model_name": "kimi-mock",
+      "resultLength": 237,
+      "created_at": "2026-12-23T10:05:04.104Z"
+    },
+    {
+      "id": 103,
+      "user_requirement": "女孩，现代简约，希望名字干净明亮",
+      "model_name": "qwen-mock",
+      "resultLength": 200,
+      "created_at": "2026-12-23T11:05:04.104Z"
+    },
+    {
+      "id": 104,
+      "user_requirement": "男孩、国风、简约，希望有书卷气",
+      "model_name": "doubao-mock",
+      "resultLength": 311,
+      "created_at": "2026-12-23T12:05:10.284Z"
+    },
+    {
+      "id": 105,
+      "user_requirement": "男孩，现代简约，偏好清朗有诗意、温润耐听的名字",
+      "model_name": "deepseek-mock",
+      "resultLength": 215,
+      "created_at": "2026-12-23T12:05:14.825Z"
+    },
+    {
+      "id": 106,
+      "user_requirement": "男孩，现代简约，希望名字清朗有力、积极向上",
+      "model_name": "qwen-mock",
+      "resultLength": 180,
+      "created_at": "2026-12-23T12:05:18.189Z"
+    },
+    {
+      "id": 107,
+      "user_requirement": "独立自信的女生英文名，简洁好读，寓意积极",
+      "model_name": "kimi-mock",
+      "resultLength": 191,
+      "created_at": "2026-12-23T12:05:21.311Z"
+    }
+  ]
+}

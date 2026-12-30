@@ -5,15 +5,19 @@
   "description": "练习三：AI 起名平台（单模型 → modelConfigMap 四模型切换）",
   "type": "module",
   "scripts": {
-    "dev": "vercel dev",
+    "dev": "node server/local-server.js",
+    "vercel:dev": "vercel dev --local",
     "start": "node server/local-server.js",
-    "test": "node --test"
+    "test": "node --test --test-isolation=none"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.121.0",
     "dotenv": "18.0.10"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "vercel": "69.8.0"
   }
 }

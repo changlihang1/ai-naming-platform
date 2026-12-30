@@ -3,71 +3,974 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>启名 · AI 起名（单模型版）</title>
+  <meta name="description" content="启名：一个支持豆包、DeepSeek、通义千问、Kimi 切换的 AI 起名平台，流式生成三组带寓意的名字。">
+  <meta name="theme-color" content="#f4efe4">
+  <title>启名 · 给每一个名字一个来处</title>
   <style>
-    :root { color-scheme: light; --ink: #26322c; --muted: #69756e; --paper: #f6f3ec; --card: #fffdf8; --accent: #2f6b57; --line: #dfe4dc; }
+    :root {
+      color-scheme: light;
+      --paper: #f4efe4;
+      --paper-deep: #ebe2d1;
+      --card: #fffaf0;
+      --ink: #1d302b;
+      --ink-soft: #586a63;
+      --ink-faint: #84918b;
+      --pine: #1f5a4a;
+      --pine-deep: #12372f;
+      --pine-bright: #2d866e;
+      --cinnabar: #af503b;
+      --gold: #b18a52;
+      --gold-light: #e7c992;
+      --line: rgba(29, 48, 43, .13);
+      --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+      --sans: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      --shadow: 0 24px 64px rgba(51, 65, 55, .09);
+      --radius: 28px;
+    }
+
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; color: var(--ink); background: radial-gradient(circle at 85% 0%, #dbe8dc, transparent 40%), var(--paper); }
-    main { width: min(960px, 92vw); margin: 0 auto; padding: 56px 0; }
-    .eyebrow { color: var(--accent); font-size: 13px; letter-spacing: .2em; font-weight: 700; }
-    h1 { font-family: "STSong", "SimSun", serif; font-size: clamp(36px, 5vw, 56px); margin: 12px 0; letter-spacing: .04em; }
-    .lead { color: var(--muted); margin: 0 0 30px; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 28px; box-shadow: 0 18px 50px rgba(48, 68, 56, .07); }
-    label { display: block; font-weight: 700; margin-bottom: 10px; }
-    textarea { width: 100%; min-height: 112px; resize: vertical; border-radius: 16px; border: 1px solid var(--line); padding: 16px; font: inherit; font-size: 16px; color: var(--ink); background: #fff; outline: none; }
-    textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(47,107,87,.1); }
-    .row { display: flex; gap: 16px; justify-content: space-between; align-items: center; margin-top: 18px; flex-wrap: wrap; }
-    .hint { color: var(--muted); font-size: 13px; }
-    button { border: 0; border-radius: 999px; background: var(--accent); color: #fff; padding: 13px 26px; font: inherit; font-weight: 700; cursor: pointer; }
-    button:disabled { opacity: .55; cursor: wait; }
-    .result { margin-top: 24px; display: none; }
-    .result.visible { display: block; }
-    .result-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .result-head h2 { margin: 0; font-size: 18px; }
-    .status { font-size: 13px; color: var(--accent); }
-    .status.error { color: #a23d32; }
-    pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font: 17px/2 "Microsoft YaHei", "PingFang SC", sans-serif; }
-    footer { margin-top: 24px; color: var(--muted); font-size: 12px; text-align: center; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 91% 2%, rgba(199, 153, 91, .21), transparent 31%),
+        radial-gradient(circle at 3% 27%, rgba(53, 123, 102, .10), transparent 30%),
+        linear-gradient(180deg, #f7f2e8 0%, var(--paper) 46%, #f0eadc 100%);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .32;
+      background-image: radial-gradient(rgba(57, 80, 70, .22) .55px, transparent .55px);
+      background-size: 12px 12px;
+      mask-image: linear-gradient(to bottom, black, transparent 62%);
+    }
+    button, select, textarea { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--pine-bright);
+      outline-offset: 3px;
+    }
+    svg { display: block; }
+
+    .page-shell { width: min(1240px, calc(100% - 56px)); margin: 0 auto; }
+
+    /* ── 顶部 ── */
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 26px 2px 20px; }
+    .brand { display: inline-flex; align-items: center; gap: 13px; color: inherit; text-decoration: none; }
+    .brand-mark {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 47px;
+      height: 47px;
+      border-radius: 14px 14px 14px 5px;
+      color: #fff4df;
+      background: linear-gradient(145deg, #286a57, #16473b);
+      box-shadow: 0 9px 20px rgba(23, 70, 58, .22), inset 0 0 0 1px rgba(255, 244, 219, .18);
+      font: 600 28px/1 var(--serif);
+    }
+    .brand-mark::after { content: ""; position: absolute; right: 6px; top: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--gold-light); opacity: .85; }
+    .brand-copy strong { display: block; font: 600 25px/1 var(--serif); letter-spacing: .17em; }
+    .brand-copy small { display: block; margin-top: 6px; color: var(--ink-soft); font-size: 9.5px; font-weight: 700; letter-spacing: .19em; }
+    .topbar-right { display: flex; align-items: center; gap: 28px; }
+    .top-note { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 12.5px; letter-spacing: .02em; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cinnabar); box-shadow: 0 0 0 4px rgba(175, 80, 59, .09); animation: live 2.8s ease-in-out infinite; }
+    .nav-link { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; color: var(--ink); font-size: 13.5px; font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(29, 48, 43, .28); transition: color .2s, border-color .2s; }
+    .nav-link:hover { color: var(--cinnabar); border-color: var(--cinnabar); }
+    .nav-link svg { width: 14px; height: 14px; }
+
+    /* ── 主视觉 ── */
+    .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 44px; margin-top: 30px; }
+    .eyebrow { display: flex; align-items: center; gap: 11px; margin: 0; color: var(--cinnabar); font-size: 11.5px; font-weight: 700; letter-spacing: .2em; }
+    .eyebrow::before { content: ""; width: 26px; height: 1px; background: currentColor; opacity: .75; }
+    h1 { margin: 15px 0 0; font: 600 clamp(48px, 5.4vw, 78px)/1.17 var(--serif); letter-spacing: .025em; }
+    h1 em { position: relative; font-style: normal; color: var(--cinnabar); white-space: nowrap; }
+    h1 em::after { content: ""; position: absolute; left: .08em; right: .03em; bottom: .01em; height: .28em; border-radius: 50%; border-top: 1px solid rgba(175, 80, 59, .35); transform: rotate(-1.1deg); pointer-events: none; }
+    .hero-aside { display: flex; align-items: flex-start; gap: 18px; max-width: 385px; margin-bottom: 9px; }
+    .hero-seal {
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      width: 53px;
+      height: 62px;
+      padding: 5px;
+      border: 1.5px solid rgba(175, 80, 59, .78);
+      border-radius: 9px;
+      color: var(--cinnabar);
+      font: 600 17px/1.15 var(--serif);
+      letter-spacing: .08em;
+      text-align: center;
+      box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px rgba(175, 80, 59, .32);
+      transform: rotate(2deg);
+      opacity: .92;
+    }
+    .hero-aside p { margin: 1px 0 0; color: var(--ink-soft); font-size: 14.5px; line-height: 2; letter-spacing: .035em; }
+
+    /* ── 工作区 ── */
+    .workspace-grid { display: grid; grid-template-columns: minmax(0, .89fr) minmax(0, 1.11fr); gap: 24px; align-items: stretch; margin-top: 36px; }
+    .panel { position: relative; border-radius: var(--radius); padding: 32px 34px; }
+    .brief-panel { display: flex; flex-direction: column; background: linear-gradient(145deg, rgba(255, 252, 244, .96), rgba(251, 246, 235, .88)); border: 1px solid rgba(255, 255, 255, .8); outline: 1px solid var(--line); outline-offset: -1px; box-shadow: var(--shadow); backdrop-filter: blur(10px); }
+    .panel-head { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+    .step { flex: 0 0 auto; display: grid; place-items: center; width: 43px; height: 43px; border-radius: 14px 14px 14px 5px; color: var(--pine); background: rgba(31, 90, 74, .075); box-shadow: inset 0 0 0 1px rgba(31, 90, 74, .08); font: 600 16px/1 var(--serif); letter-spacing: .03em; }
+    .kicker { margin: 0 0 4px; color: var(--cinnabar); font-size: 9.5px; font-weight: 700; letter-spacing: .2em; }
+    .panel-head h2 { margin: 0; font: 600 24px/1.35 var(--serif); letter-spacing: .035em; }
+
+    .field-label { display: block; margin-bottom: 10px; color: var(--ink); font-size: 14px; font-weight: 600; letter-spacing: .03em; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 128px;
+      resize: vertical;
+      padding: 16px 18px;
+      color: var(--ink);
+      background: rgba(255, 254, 249, .82);
+      border: 1px solid rgba(29, 48, 43, .15);
+      border-radius: 17px;
+      outline: none;
+      font-size: 15.5px;
+      line-height: 1.85;
+      caret-color: var(--cinnabar);
+      transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+    textarea::placeholder { color: rgba(86, 102, 95, .55); }
+    textarea:hover { border-color: rgba(31, 90, 74, .32); }
+    textarea:focus { background: #fffef9; border-color: rgba(31, 90, 74, .65); box-shadow: 0 0 0 4px rgba(31, 90, 74, .085); }
+    textarea[readonly] { color: var(--ink-soft); background: rgba(247, 244, 236, .75); }
+    .field-meta { display: flex; justify-content: space-between; gap: 16px; margin-top: 8px; color: var(--ink-faint); font-size: 12px; line-height: 1.6; }
+    .field-meta .count { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+    .field-meta .count.near-limit { color: var(--cinnabar); font-weight: 600; }
+    .field-error { margin: 8px 0 0; color: #a3412e; font-size: 12.5px; line-height: 1.6; }
+
+    .inspiration { margin-top: 17px; }
+    .inspiration-title { display: block; margin-bottom: 8px; color: var(--ink-soft); font-size: 12px; letter-spacing: .05em; }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .example-chip { padding: 6px 12px; border: 1px solid rgba(29, 48, 43, .13); border-radius: 999px; color: var(--ink-soft); background: rgba(255, 253, 246, .45); font-size: 12px; line-height: 1.5; cursor: pointer; transition: color .2s, background .2s, border-color .2s, transform .2s; }
+    .example-chip:hover { color: var(--pine); background: rgba(31, 90, 74, .065); border-color: rgba(31, 90, 74, .25); transform: translateY(-1px); }
+    .example-chip:disabled { opacity: .55; cursor: default; transform: none; }
+
+    .style-fieldset { min-width: 0; margin: 23px 0 0; padding: 0; border: 0; }
+    .style-fieldset legend { padding: 0; margin-bottom: 10px; color: var(--ink); font-size: 14px; font-weight: 600; letter-spacing: .03em; }
+    .style-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    .style-option { position: relative; display: block; cursor: pointer; }
+    .style-option input { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+    .style-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0; height: 100%; min-height: 112px; padding: 12px 11px 11px; border: 1px solid rgba(29, 48, 43, .12); border-radius: 15px; background: rgba(255, 253, 247, .4); transition: border-color .2s, background .2s, box-shadow .2s, transform .2s; }
+    .style-option:hover .style-card { border-color: rgba(31, 90, 74, .33); transform: translateY(-1px); }
+    .style-symbol { display: grid; place-items: center; width: 31px; height: 31px; margin-bottom: 9px; border-radius: 10px; color: var(--pine); background: rgba(31, 90, 74, .075); font: 600 16px/1 var(--serif); transition: color .2s, background .2s; }
+    .style-card strong { display: block; margin-bottom: 3px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+    .style-card small { display: block; color: var(--ink-soft); font-size: 11px; line-height: 1.55; }
+    .style-option input:checked + .style-card { border-color: var(--pine); background: rgba(31, 90, 74, .06); box-shadow: inset 0 0 0 1px var(--pine), 0 7px 15px rgba(31, 90, 74, .055); }
+    .style-option input:checked + .style-card .style-symbol { color: #fff5e3; background: var(--pine); }
+    .style-option input:focus-visible + .style-card { outline: 2px solid var(--pine-bright); outline-offset: 2px; }
+    .style-option input:disabled + .style-card { opacity: .63; }
+
+    .model-row { display: flex; align-items: center; gap: 12px; margin-top: 21px; }
+    .model-row > label { flex: 0 0 auto; color: var(--ink); font-size: 14px; font-weight: 600; letter-spacing: .03em; }
+    .select-wrap { position: relative; display: flex; align-items: center; flex: 1 1 auto; min-width: 0; height: 46px; border: 1px solid rgba(29, 48, 43, .14); border-radius: 13px; background: rgba(255, 254, 249, .72); transition: border-color .2s, box-shadow .2s; }
+    .select-wrap:focus-within { border-color: rgba(31, 90, 74, .65); box-shadow: 0 0 0 4px rgba(31, 90, 74, .085); }
+    .model-dot { position: absolute; left: 14px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: #a2aaa4; pointer-events: none; }
+    .model-dot.is-ready { background: var(--pine-bright); box-shadow: 0 0 0 3px rgba(45, 134, 110, .12); }
+    select { appearance: none; -webkit-appearance: none; width: 100%; height: 100%; padding: 0 32px 0 29px; color: var(--ink); background: transparent; border: 0; border-radius: inherit; outline: none; cursor: pointer; font-size: 13.5px; font-weight: 600; text-overflow: ellipsis; }
+    .select-wrap svg { position: absolute; right: 12px; top: 50%; width: 15px; height: 15px; margin-top: -7.5px; color: var(--ink-soft); pointer-events: none; }
+    select:disabled { cursor: default; color: var(--ink-soft); }
+    .model-summary { flex: 0 0 auto; color: var(--ink-faint); font-size: 11.5px; white-space: nowrap; }
+
+    .notice { margin-top: 16px; padding: 11px 14px; border: 1px solid rgba(176, 121, 55, .23); border-radius: 13px; color: #76552e; background: rgba(244, 224, 180, .27); font-size: 12.5px; line-height: 1.75; }
+    .notice.is-error { border-color: rgba(175, 80, 59, .25); color: #8d3b2c; background: rgba(249, 222, 213, .35); }
+
+    .submit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 23px; }
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      height: 54px;
+      padding: 0 20px 0 26px;
+      border: 0;
+      border-radius: 999px;
+      color: #fff8e9;
+      background: linear-gradient(135deg, #256752 0%, #194d40 62%, #133d33 100%);
+      box-shadow: 0 12px 25px rgba(24, 72, 60, .22), inset 0 1px 0 rgba(255, 255, 255, .12);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: .075em;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s, filter .2s, opacity .2s;
+    }
+    .primary-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 16px 28px rgba(24, 72, 60, .27), inset 0 1px 0 rgba(255, 255, 255, .12); filter: saturate(1.08); }
+    .primary-btn:active:not(:disabled) { transform: translateY(0); }
+    .primary-btn:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+    .btn-arrow { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #174638; background: var(--gold-light); transition: transform .2s; }
+    .btn-arrow svg { width: 15px; height: 15px; }
+    .primary-btn:hover:not(:disabled) .btn-arrow { transform: translateX(2px); }
+    .primary-btn.is-loading .btn-arrow { animation: breathe 1.5s ease-in-out infinite; }
+    .stop-btn { height: 54px; padding: 0 21px; border: 1px solid rgba(175, 80, 59, .38); border-radius: 999px; color: var(--cinnabar); background: transparent; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background .2s, border-color .2s; }
+    .stop-btn:hover { background: rgba(175, 80, 59, .075); border-color: rgba(175, 80, 59, .6); }
+    .privacy-note { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; color: var(--ink-faint); font-size: 11.5px; white-space: nowrap; }
+    .privacy-note svg { width: 13px; height: 13px; }
+
+    /* ── 结果卷轴 ── */
+    .result-panel {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      color: #f9f1de;
+      background:
+        radial-gradient(circle at 102% -4%, rgba(231, 201, 146, .21), transparent 37%),
+        radial-gradient(circle at -6% 108%, rgba(80, 154, 130, .22), transparent 35%),
+        linear-gradient(150deg, #1c5144 0%, #143d34 55%, #0f2f28 100%);
+      border: 1px solid rgba(255, 240, 210, .12);
+      box-shadow: 0 28px 68px rgba(24, 54, 47, .24), inset 0 1px 0 rgba(255, 245, 220, .08);
+    }
+    .result-panel::before { content: ""; position: absolute; right: -110px; bottom: -150px; width: 390px; height: 390px; border: 1px solid rgba(231, 201, 146, .09); border-radius: 50%; box-shadow: 0 0 0 41px rgba(231, 201, 146, .025), 0 0 0 83px rgba(231, 201, 146, .022); pointer-events: none; }
+    .result-panel::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(to bottom, transparent, rgba(231, 201, 146, .6) 23%, rgba(231, 201, 146, .1) 72%, transparent); pointer-events: none; }
+    .result-panel .panel-head { position: relative; z-index: 1; }
+    .result-panel .step { color: var(--gold-light); background: rgba(239, 210, 158, .08); box-shadow: inset 0 0 0 1px rgba(239, 210, 158, .12); }
+    .result-panel .kicker { color: var(--gold-light); opacity: .7; }
+    .result-panel h2 { color: #fcf6e8; }
+    .status-pill { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; padding: 7px 12px; border: 1px solid rgba(245, 230, 200, .15); border-radius: 999px; color: rgba(250, 240, 217, .7); background: rgba(255, 252, 240, .035); font-size: 12px; line-height: 1.4; white-space: nowrap; transition: color .2s, background .2s, border-color .2s; }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .7; }
+    .status-pill.is-writing { color: #f2d298; border-color: rgba(231, 201, 146, .29); background: rgba(231, 201, 146, .075); }
+    .status-pill.is-writing .status-dot { animation: blink 1.15s ease-in-out infinite; opacity: 1; box-shadow: 0 0 0 3px rgba(231, 201, 146, .12); }
+    .status-pill.is-done { color: #b9e1c2; border-color: rgba(156, 211, 170, .25); background: rgba(140, 205, 158, .075); }
+    .status-pill.is-warn { color: #f0d393; border-color: rgba(231, 201, 146, .28); background: rgba(231, 201, 146, .075); }
+    .status-pill.is-error { color: #ffc6b5; border-color: rgba(255, 176, 155, .29); background: rgba(255, 160, 136, .075); }
+
+    .empty-state { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 540px; padding: 24px 16px 34px; text-align: center; }
+    .empty-orbit { position: relative; display: grid; place-items: center; width: 182px; height: 182px; margin-bottom: 29px; border: 1px solid rgba(231, 201, 146, .25); border-radius: 50%; }
+    .empty-orbit::before { content: ""; position: absolute; inset: 12px; border: 1px dashed rgba(231, 201, 146, .25); border-radius: 50%; animation: spin 48s linear infinite; }
+    .empty-orbit::after { content: ""; position: absolute; top: 17px; right: 22px; width: 9px; height: 9px; border-radius: 50%; background: var(--cinnabar); box-shadow: 0 0 0 5px rgba(175, 80, 59, .17); }
+    .empty-glyph { font: 500 96px/1 var(--serif); color: #f5e7c9; text-shadow: 0 12px 35px rgba(0, 0, 0, .22); opacity: .92; transform: translateY(-2px); }
+    .empty-title { margin: 0 0 10px; color: #fcf4e2; font: 600 26px/1.5 var(--serif); letter-spacing: .075em; }
+    .empty-copy { max-width: 360px; margin: 0; color: rgba(244, 236, 216, .59); font-size: 13.5px; line-height: 1.95; letter-spacing: .035em; }
+    .empty-preview { display: flex; align-items: center; gap: 14px; margin-top: 30px; color: rgba(232, 205, 154, .65); font: 500 15px/1 var(--serif); letter-spacing: .16em; }
+    .empty-preview i { display: block; width: 3px; height: 3px; border-radius: 50%; background: rgba(232, 205, 154, .53); }
+
+    .result-body { position: relative; z-index: 1; display: flex; flex: 1; flex-direction: column; min-height: 0; }
+    .result-body.reveal { animation: rise .45s ease both; }
+    .result-context { padding-left: 16px; border-left: 2px solid rgba(231, 201, 146, .63); }
+    .meta-label { display: block; margin-bottom: 5px; color: var(--gold-light); font-size: 10px; font-weight: 700; letter-spacing: .19em; opacity: .76; }
+    .result-requirement { margin: 0; color: #fbf2dd; font: 600 20px/1.62 var(--serif); letter-spacing: .04em; overflow-wrap: anywhere; }
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .tag { display: inline-flex; align-items: center; padding: 4px 10px; border: 1px solid rgba(231, 201, 146, .17); border-radius: 999px; color: rgba(245, 226, 187, .76); background: rgba(255, 246, 222, .045); font-size: 11.5px; line-height: 1.5; }
+    .result-rule { display: flex; align-items: center; gap: 10px; margin: 23px 0 2px; color: rgba(231, 201, 146, .55); }
+    .result-rule::before, .result-rule::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(231, 201, 146, .21)); }
+    .result-rule::after { background: linear-gradient(90deg, rgba(231, 201, 146, .21), transparent); }
+    .result-rule span { width: 5px; height: 5px; border: 1px solid currentColor; transform: rotate(45deg); }
+    .result-scroll { flex: 1; min-height: 286px; max-height: 530px; padding: 3px 7px 6px 1px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(231, 201, 146, .28) transparent; }
+    .result-scroll::-webkit-scrollbar { width: 5px; }
+    .result-scroll::-webkit-scrollbar-thumb { background: rgba(231, 201, 146, .25); border-radius: 10px; }
+    .result-text { padding-top: 4px; }
+    .name-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 11px; margin-top: 23px; padding-top: 1px; }
+    .name-line:first-child { margin-top: 15px; }
+    .name-index { align-self: center; display: inline-grid; place-items: center; width: 24px; height: 24px; border: 1px solid rgba(231, 201, 146, .34); border-radius: 50%; color: var(--gold-light); font: 600 11px/1 var(--sans); letter-spacing: 0; }
+    .name-word { color: #fff6e2; font: 600 27px/1.35 var(--serif); letter-spacing: .13em; }
+    .name-pronunciation { color: rgba(231, 201, 146, .76); font: 400 12.5px/1.5 var(--sans); letter-spacing: .035em; }
+    .meaning-line { position: relative; margin: 5px 0 0; padding-left: 35px; color: rgba(248, 240, 222, .83); font-size: 14.5px; line-height: 1.95; letter-spacing: .022em; overflow-wrap: anywhere; }
+    .line-label { color: rgba(231, 201, 146, .82); font-weight: 600; }
+    .result-text.is-streaming:empty::after { content: ""; display: inline-block; width: 2px; height: 23px; margin-left: 3px; background: var(--gold-light); vertical-align: -4px; animation: blink .95s steps(1) infinite; }
+    .result-text.is-streaming > :last-child::after { content: ""; display: inline-block; width: 2px; height: 1.02em; margin-left: 4px; background: var(--gold-light); vertical-align: -.13em; animation: blink .95s steps(1) infinite; }
+    .result-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 15px; padding-top: 16px; border-top: 1px solid rgba(231, 201, 146, .13); }
+    .result-meta { color: rgba(240, 228, 203, .55); font-size: 12px; line-height: 1.65; letter-spacing: .025em; }
+    .result-meta.is-error { color: #ffc6b5; }
+    .result-meta.is-warn { color: #f0d393; }
+    .ghost-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 14px; border: 1px solid rgba(255, 245, 224, .17); border-radius: 999px; color: rgba(250, 241, 220, .79); background: rgba(255, 251, 239, .035); font-size: 12px; font-weight: 500; cursor: pointer; transition: color .2s, background .2s, border-color .2s; }
+    .ghost-btn:hover:not(:disabled) { color: #fff4df; background: rgba(255, 250, 234, .09); border-color: rgba(231, 201, 146, .36); }
+    .ghost-btn:disabled { opacity: .5; cursor: default; }
+    .ghost-btn svg { width: 14px; height: 14px; }
+    .result-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+    /* ── 起名档案 ── */
+    .archive { margin-top: 58px; }
+    .archive-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+    .archive-head h2 { margin: 7px 0 0; font: 600 32px/1.35 var(--serif); letter-spacing: .045em; }
+    .archive-head h2 span { margin-left: 7px; color: var(--ink-soft); font: 400 13px/1.6 var(--sans); letter-spacing: .035em; }
+    .light-btn { padding: 9px 15px; border-color: rgba(29, 48, 43, .15); color: var(--ink-soft); background: rgba(255, 252, 245, .46); }
+    .light-btn:hover:not(:disabled) { color: var(--pine); background: rgba(255, 254, 248, .82); border-color: rgba(31, 90, 74, .32); }
+    .history-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; align-items: start; }
+    .history-card { position: relative; padding: 22px 23px 19px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .8); outline: 1px solid rgba(29, 48, 43, .105); outline-offset: -1px; border-radius: 21px; background: linear-gradient(150deg, rgba(255, 252, 244, .89), rgba(250, 246, 235, .7)); box-shadow: 0 12px 34px rgba(56, 69, 55, .055); animation: rise .45s ease both; animation-delay: var(--delay, 0ms); transition: transform .2s, box-shadow .2s; }
+    .history-card:hover { transform: translateY(-2px); box-shadow: 0 18px 38px rgba(56, 69, 55, .09); }
+    .history-card::before { content: ""; position: absolute; top: 0; left: 23px; width: 31px; height: 2px; border-radius: 0 0 3px 3px; background: var(--cinnabar); opacity: .72; }
+    .history-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+    .history-model { display: inline-flex; align-items: center; gap: 6px; color: var(--pine); font-size: 11.5px; font-weight: 600; letter-spacing: .045em; }
+    .history-model::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--pine-bright); }
+    .history-date { color: var(--ink-faint); font-size: 11.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .history-requirement { display: -webkit-box; margin: 0; overflow: hidden; color: var(--ink); font: 600 20px/1.62 var(--serif); letter-spacing: .025em; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+    .history-names { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+    .history-name { display: inline-flex; align-items: center; gap: 5px; color: var(--pine); font: 600 13px/1.3 var(--serif); letter-spacing: .05em; }
+    .history-name + .history-name::before { content: "/"; margin-right: 2px; color: rgba(29, 48, 43, .28); font: 400 12px/1 var(--sans); }
+    .history-details { margin-top: 15px; }
+    .history-details summary { display: inline-flex; align-items: center; gap: 4px; color: var(--cinnabar); font-size: 12.5px; font-weight: 600; letter-spacing: .04em; cursor: pointer; list-style: none; user-select: none; }
+    .history-details summary::-webkit-details-marker { display: none; }
+    .history-details summary svg { width: 14px; height: 14px; transition: transform .2s; }
+    .history-details[open] summary svg { transform: rotate(180deg); }
+    .history-result-text { max-height: 330px; padding-right: 5px; overflow-y: auto; scrollbar-width: thin; }
+    .history-card .name-line { margin-top: 17px; gap: 4px 8px; }
+    .history-card .name-line:first-child { margin-top: 15px; }
+    .history-card .name-index { width: 21px; height: 21px; border-color: rgba(175, 80, 59, .3); color: var(--cinnabar); font-size: 10px; }
+    .history-card .name-word { color: var(--ink); font-size: 21px; }
+    .history-card .name-pronunciation { color: var(--ink-soft); font-size: 11.5px; }
+    .history-card .meaning-line { padding-left: 29px; color: var(--ink-soft); font-size: 13px; line-height: 1.9; }
+    .history-card .line-label { color: var(--cinnabar); }
+    .history-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 170px; padding: 30px 20px; border: 1px dashed rgba(29, 48, 43, .2); border-radius: 21px; color: var(--ink-soft); background: rgba(255, 252, 244, .26); text-align: center; }
+    .history-empty strong { margin-bottom: 7px; color: var(--ink); font: 600 20px/1.5 var(--serif); letter-spacing: .05em; }
+    .history-empty span { max-width: 420px; font-size: 12.5px; line-height: 1.85; }
+
+    .page-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; margin-top: 53px; padding: 24px 2px 36px; border-top: 1px solid rgba(29, 48, 43, .12); color: var(--ink-faint); font-size: 11.5px; letter-spacing: .055em; }
+
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .28; } }
+    @keyframes live { 0%, 100% { box-shadow: 0 0 0 3px rgba(175, 80, 59, .08); } 50% { box-shadow: 0 0 0 6px rgba(175, 80, 59, .045); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes breathe { 0%, 100% { transform: scale(1); opacity: .92; } 50% { transform: scale(1.08); opacity: 1; } }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 1060px) {
+      .topbar-right { gap: 18px; }
+      .hero { align-items: flex-start; gap: 28px; }
+      .hero-aside { max-width: 310px; padding-top: 32px; }
+      .panel { padding: 29px 28px; }
+    }
+    @media (max-width: 900px) {
+      .page-shell { width: min(720px, calc(100% - 36px)); }
+      .top-note { display: none; }
+      .hero { flex-direction: column; gap: 21px; margin-top: 24px; }
+      .hero-aside { max-width: 430px; padding-top: 0; margin-bottom: 0; }
+      .workspace-grid { grid-template-columns: 1fr; margin-top: 28px; }
+      .empty-state { min-height: 390px; padding-top: 15px; }
+      .empty-orbit { width: 154px; height: 154px; margin-bottom: 23px; }
+      .empty-glyph { font-size: 82px; }
+      .result-scroll { max-height: none; min-height: 260px; }
+      .archive { margin-top: 45px; }
+    }
+    @media (max-width: 520px) {
+      .page-shell { width: calc(100% - 26px); }
+      .topbar { padding-top: 18px; }
+      .brand-mark { width: 41px; height: 41px; font-size: 24px; border-radius: 12px 12px 12px 4px; }
+      .brand-copy strong { font-size: 22px; }
+      .brand-copy small { font-size: 8px; }
+      .nav-link { font-size: 12px; }
+      h1 { font-size: clamp(41px, 11vw, 55px); }
+      .hero-aside p { font-size: 13.5px; }
+      .panel { padding: 25px 20px; border-radius: 24px; }
+      .panel-head h2 { font-size: 21px; }
+      .status-pill { padding: 6px 9px; font-size: 11px; }
+      .style-card { padding: 11px 9px; min-height: 116px; }
+      .style-card small { font-size: 10.5px; }
+      .model-row { flex-wrap: wrap; gap: 8px 10px; }
+      .select-wrap { flex-basis: calc(100% - 74px); }
+      .model-summary { margin-left: 70px; }
+      .privacy-note { margin-left: 0; }
+      .result-panel .panel-head { flex-wrap: wrap; }
+      .result-panel .status-pill { margin-left: 57px; }
+      .result-requirement { font-size: 18px; }
+      .name-word { font-size: 24px; }
+      .meaning-line { padding-left: 0; margin-top: 7px; }
+      .archive-head h2 { font-size: 27px; }
+      .archive-head h2 span { display: block; margin: 4px 0 0; }
+      .history-card { padding: 21px 20px 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <div class="eyebrow">练习三 · 阶段 1 · 单模型版</div>
-    <h1>启名，取一个有来处的名字。</h1>
-    <p class="lead">告诉 AI 你的偏好，三组名字与寓意会像墨水一样，一字一句慢慢浮现。</p>
-    <section class="card">
-      <label for="requirement">起名需求</label>
-      <textarea id="requirement" maxlength="300" placeholder="例如：男孩、国风、简约，希望有书卷气"></textarea>
-      <div class="row">
-        <span class="hint">当前模型：豆包 · 火山方舟</span>
-        <button id="submit" type="button">生成三组名字</button>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="启名首页">
+        <span class="brand-mark" aria-hidden="true">名</span>
+        <span class="brand-copy"><strong>启名</strong><small>QIMING · AI NAMING STUDIO</small></span>
+      </a>
+      <div class="topbar-right">
+        <span class="top-note"><span class="live-dot" aria-hidden="true"></span>四模型切换 · 流式生成</span>
+        <a class="nav-link" href="#archive">起名档案
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v9M4.5 8.5 8 12l3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
       </div>
-    </section>
-    <section class="card result" id="result" aria-live="polite">
-      <div class="result-head"><h2>起名方案</h2><span class="status" id="status"></span></div>
-      <pre id="output"></pre>
-    </section>
-    <footer>密钥只保存在服务端环境变量中，不会发送到浏览器。</footer>
-  </main>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-copy">
+          <p class="eyebrow">练习三 · AI 起名平台</p>
+          <h1 id="heroTitle">赠一名，<br><em>愿一生有光。</em></h1>
+        </div>
+        <div class="hero-aside">
+          <span class="hero-seal" aria-hidden="true">AI<br>起名</span>
+          <p>从一句心愿出发，借诗词、典籍与人间烟火，为新生与成长写下三份郑重的祝愿。</p>
+        </div>
+      </section>
+
+      <div class="workspace-grid">
+        <section class="panel brief-panel" aria-labelledby="briefHeading">
+          <header class="panel-head">
+            <span class="step" aria-hidden="true">01</span>
+            <div><p class="kicker">THE BRIEF</p><h2 id="briefHeading">说说你心中的名字</h2></div>
+          </header>
+
+          <div class="field">
+            <label class="field-label" for="requirement">起名需求</label>
+            <textarea id="requirement" name="requirement" maxlength="300" placeholder="例如：男孩、国风、简约，希望有书卷气" aria-describedby="fieldHint fieldError" autocomplete="off" spellcheck="false"></textarea>
+            <div class="field-meta"><span id="fieldHint">写得越具体，名字越贴近你。Ctrl + Enter 可快速生成。</span><span class="count" id="charCount">0 / 300</span></div>
+            <p class="field-error" id="fieldError" role="alert" hidden></p>
+          </div>
+
+          <div class="inspiration">
+            <span class="inspiration-title">没有头绪？从这些小心愿开始</span>
+            <div class="chips">
+              <button type="button" class="example-chip" data-style="guofeng" data-text="男孩、国风、简约，希望有书卷气">男孩 · 国风 · 简约</button>
+              <button type="button" class="example-chip" data-style="guofeng" data-text="女孩，温婉、诗意，名字最好有古典文学出处">女孩 · 温婉 · 诗意</button>
+              <button type="button" class="example-chip" data-style="english" data-text="独立自信的女生英文名，简洁好读，寓意积极">英文名 · 独立自信</button>
+            </div>
+          </div>
+
+          <fieldset class="style-fieldset" id="styleFieldset">
+            <legend>期望风格</legend>
+            <div class="style-options">
+              <label class="style-option">
+                <input type="radio" name="style" value="guofeng" checked>
+                <span class="style-card"><span class="style-symbol" aria-hidden="true">诗</span><span><strong>国风</strong><small>诗词典故，清雅有出处</small></span></span>
+              </label>
+              <label class="style-option">
+                <input type="radio" name="style" value="modern">
+                <span class="style-card"><span class="style-symbol" aria-hidden="true">简</span><span><strong>现代简约</strong><small>干净好听，日常不费力</small></span></span>
+              </label>
+              <label class="style-option">
+                <input type="radio" name="style" value="english">
+                <span class="style-card"><span class="style-symbol" aria-hidden="true">Aa</span><span><strong>英文名字</strong><small>地道易读，含义有温度</small></span></span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="model-row">
+            <label for="modelSelect">生成模型</label>
+            <div class="select-wrap">
+              <span class="model-dot" id="modelDot" aria-hidden="true"></span>
+              <select id="modelSelect" aria-label="选择生成模型" disabled><option>正在读取可用模型…</option></select>
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <span class="model-summary" id="modelSummary">正在连接…</span>
+          </div>
+
+          <div class="notice" id="notice" role="status" hidden></div>
+
+          <div class="submit-row">
+            <button class="primary-btn" id="submitBtn" type="button" disabled>
+              <span id="submitLabel">为我起名</span>
+              <span class="btn-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M3.5 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+            <button class="stop-btn" id="stopBtn" type="button" hidden>停止生成</button>
+            <span class="privacy-note">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3.2" y="7" width="9.6" height="7" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5.3 7V5.2a2.7 2.7 0 0 1 5.4 0V7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="8" cy="10.4" r=".9" fill="currentColor"/></svg>
+              密钥仅在服务端使用
+            </span>
+          </div>
+        </section>
+
+        <section class="panel result-panel" id="resultPanel" aria-labelledby="resultHeading">
+          <header class="panel-head">
+            <span class="step" aria-hidden="true">02</span>
+            <div><p class="kicker">THE NAMING NOTE</p><h2 id="resultHeading">名字与它的来处</h2></div>
+            <div class="status-pill is-idle" id="statusPill" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="statusText">静候落笔</span></div>
+          </header>
+
+          <div class="empty-state" id="emptyState">
+            <div class="empty-orbit" aria-hidden="true"><span class="empty-glyph">名</span></div>
+            <p class="empty-title">好名字，正在等你开口。</p>
+            <p class="empty-copy">写下你的期待，三组带着寓意的名字，会在这里像墨迹一样慢慢浮现。</p>
+            <div class="empty-preview" aria-hidden="true"><span>景行</span><i></i><span>怀瑾</span><i></i><span>知远</span></div>
+          </div>
+
+          <div class="result-body" id="resultBody" hidden>
+            <div class="result-context">
+              <span class="meta-label">本次心愿 · THE WISH</span>
+              <p class="result-requirement" id="resultRequirement"></p>
+              <div class="tags"><span class="tag" id="resultModel"></span><span class="tag" id="resultStyle"></span></div>
+            </div>
+            <div class="result-rule" aria-hidden="true"><span></span></div>
+            <div class="result-scroll" id="resultScroll">
+              <div class="result-text" id="resultText" aria-live="polite"></div>
+            </div>
+            <div class="result-footer">
+              <span class="result-meta" id="resultMeta"></span>
+              <div class="result-actions">
+                <button class="ghost-btn" id="copyBtn" type="button" hidden>
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.8" stroke="currentColor" stroke-width="1.2"/><path d="M11 5V4.2c0-.66-.54-1.2-1.2-1.2H4.2C3.54 3 3 3.54 3 4.2v5.6C3 10.46 3.54 11 4.2 11H5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                  <span id="copyLabel">复制方案</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="archive" id="archive" aria-labelledby="archiveHeading">
+        <header class="archive-head">
+          <div><p class="kicker">THE ARCHIVE</p><h2 id="archiveHeading">起名档案 <span>· 把每一次心意妥帖收好</span></h2></div>
+          <button class="ghost-btn light-btn" id="refreshBtn" type="button">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.46-3.54M13 3v3H10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            刷新档案
+          </button>
+        </header>
+        <div class="history-content" id="historyContent" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <span>启名 QIMING · 给每一个名字一个来处</span>
+      <span>练习三 · 单模型 → modelConfigMap 四模型切换 · SSE 流式输出</span>
+    </footer>
+  </div>
+
   <script>
-    const input = document.querySelector('#requirement');
-    const button = document.querySelector('#submit');
-    const result = document.querySelector('#result');
-    const output = document.querySelector('#output');
-    const status = document.querySelector('#status');
-    button.addEventListener('click', async () => {
-      const requirement = input.value.trim();
-      if (requirement.length < 2) { input.focus(); return; }
-      result.classList.add('visible'); output.textContent = ''; status.className = 'status'; status.textContent = '正在构思…'; button.disabled = true;
-      try {
-        const response = await fetch('/api/name', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ requirement }) });
-        if (!response.ok) { const data = await response.json().catch(() => ({})); throw new Error(data.error || '请求失败，请稍后再试'); }
-        const reader = response.body.getReader(); const decoder = new TextDecoder();
-        while (true) { const { value, done } = await reader.read(); if (done) break; output.textContent += decoder.decode(value, { stream: true }); }
-        output.textContent += decoder.decode(); status.textContent = '生成完成';
-      } catch (error) { status.className = 'status error'; status.textContent = error.message; }
-      finally { button.disabled = false; }
-    });
+    (() => {
+      'use strict';
+
+      const STYLE_LABELS = { guofeng: '国风', modern: '现代简约', english: '英文名字' };
+      const MAX_LENGTH = 300;
+      const $ = (selector) => document.querySelector(selector);
+      const els = {
+        requirement: $('#requirement'), charCount: $('#charCount'), fieldError: $('#fieldError'), notice: $('#notice'),
+        styleFieldset: $('#styleFieldset'), modelSelect: $('#modelSelect'), modelDot: $('#modelDot'), modelSummary: $('#modelSummary'),
+        submitBtn: $('#submitBtn'), submitLabel: $('#submitLabel'), stopBtn: $('#stopBtn'), copyBtn: $('#copyBtn'), copyLabel: $('#copyLabel'),
+        refreshBtn: $('#refreshBtn'), historyContent: $('#historyContent'),
+        resultPanel: $('#resultPanel'), emptyState: $('#emptyState'), resultBody: $('#resultBody'), resultRequirement: $('#resultRequirement'),
+        resultModel: $('#resultModel'), resultStyle: $('#resultStyle'), resultText: $('#resultText'), resultScroll: $('#resultScroll'),
+        resultMeta: $('#resultMeta'), statusPill: $('#statusPill'), statusText: $('#statusText'),
+      };
+      const state = { models: [], modelLabels: new Map(), generating: false, controller: null, content: '', lastResult: null };
+
+      function setStatus(kind, text) {
+        els.statusPill.className = `status-pill is-${kind}`;
+        els.statusText.textContent = text;
+      }
+
+      function setResultMeta(text, kind = '') {
+        els.resultMeta.className = `result-meta${kind ? ` is-${kind}` : ''}`;
+        els.resultMeta.textContent = text;
+      }
+
+      function showNotice(message, kind = '') {
+        els.notice.className = `notice${kind ? ` is-${kind}` : ''}`;
+        els.notice.textContent = message;
+        els.notice.hidden = false;
+      }
+
+      function hideNotice() { els.notice.hidden = true; }
+
+      function setFieldError(message) {
+        els.fieldError.textContent = message;
+        els.fieldError.hidden = !message;
+        els.requirement.setAttribute('aria-invalid', message ? 'true' : 'false');
+      }
+
+      function updateCount() {
+        const length = [...els.requirement.value].length;
+        els.charCount.textContent = `${length} / ${MAX_LENGTH}`;
+        els.charCount.classList.toggle('near-limit', length >= MAX_LENGTH - 20);
+      }
+
+      function selectedStyle() {
+        return document.querySelector('input[name="style"]:checked')?.value || 'guofeng';
+      }
+
+      /** 只使用 textContent / createElement 构建节点，模型输出永远不会被当成 HTML 执行。 */
+      function renderGenerated(container, text, streaming = false) {
+        const fragment = document.createDocumentFragment();
+        for (const rawLine of String(text || '').replace(/\r\n?/g, '\n').split('\n')) {
+          const line = rawLine.trimEnd();
+          if (!line.trim()) continue;
+          const heading = line.match(/^\s*(\d+[.、．)])\s*(.+)$/);
+          if (heading) {
+            const row = document.createElement('div');
+            row.className = 'name-line';
+            const index = document.createElement('span');
+            index.className = 'name-index';
+            index.textContent = heading[1].replace(/[、．)]$/g, '.');
+            const [namePart, ...pronunciationParts] = heading[2].split(/[｜|]/);
+            const word = document.createElement('span');
+            word.className = 'name-word';
+            word.textContent = namePart.trim();
+            row.append(index, word);
+            const pronunciation = pronunciationParts.join('｜').trim();
+            if (pronunciation) {
+              const span = document.createElement('span');
+              span.className = 'name-pronunciation';
+              span.textContent = pronunciation;
+              row.append(span);
+            }
+            fragment.append(row);
+            continue;
+          }
+          const paragraph = document.createElement('p');
+          paragraph.className = 'meaning-line';
+          const labeled = line.match(/^(寓意|推荐|含义|说明|理由|出处|读音|适合|Meaning|Why|Origin)\s*[：:]\s*(.*)$/i);
+          if (labeled) {
+            const label = document.createElement('span');
+            label.className = 'line-label';
+            label.textContent = `${labeled[1]}：`;
+            paragraph.append(label, document.createTextNode(labeled[2]));
+          } else {
+            paragraph.textContent = line;
+          }
+          fragment.append(paragraph);
+        }
+        container.replaceChildren(fragment);
+        container.classList.toggle('is-streaming', Boolean(streaming));
+      }
+
+      function setFormBusy(busy) {
+        els.requirement.readOnly = busy;
+        els.styleFieldset.disabled = busy;
+        for (const chip of document.querySelectorAll('.example-chip')) chip.disabled = busy;
+        const selected = state.models.find((model) => model.key === els.modelSelect.value);
+        els.modelSelect.disabled = busy || !selected?.configured;
+        els.submitBtn.disabled = busy || !selected?.configured;
+        els.submitBtn.classList.toggle('is-loading', busy);
+        els.submitLabel.textContent = busy ? '正在落笔…' : '为我起名';
+        els.stopBtn.hidden = !busy;
+      }
+
+      function updateModelSummary() {
+        const selected = state.models.find((model) => model.key === els.modelSelect.value);
+        const ready = state.models.filter((model) => model.configured).length;
+        els.modelDot.classList.toggle('is-ready', Boolean(selected?.configured));
+        els.modelSummary.textContent = ready === state.models.length && ready > 0 ? `${ready} 个模型已就绪` : `${ready} / ${state.models.length} 个已就绪`;
+      }
+
+      function populateModels() {
+        const previous = els.modelSelect.value;
+        els.modelSelect.replaceChildren();
+        state.modelLabels = new Map();
+        for (const model of state.models) {
+          state.modelLabels.set(model.model, model.label);
+          state.modelLabels.set(model.key, model.label);
+          const option = document.createElement('option');
+          option.value = model.key;
+          option.disabled = !model.configured;
+          option.textContent = model.configured ? `${model.label} · ${model.model}` : `${model.label} · 尚未配置密钥`;
+          els.modelSelect.append(option);
+        }
+        const ready = state.models.filter((model) => model.configured);
+        const preferred = ready.find((model) => model.key === previous) || ready[0];
+        if (preferred) {
+          els.modelSelect.value = preferred.key;
+          hideNotice();
+        } else {
+          showNotice('服务端还没有可用的模型密钥。请把 .env.example 复制为 .env，填好密钥后重启服务。');
+        }
+        updateModelSummary();
+        setFormBusy(state.generating);
+      }
+
+      async function loadModels() {
+        try {
+          const response = await fetch('/api/models', { cache: 'no-store' });
+          if (!response.ok) throw new Error('models endpoint unavailable');
+          const data = await response.json();
+          if (!Array.isArray(data.models) || !data.models.length) throw new Error('empty models');
+          state.models = data.models;
+          populateModels();
+        } catch {
+          state.models = [];
+          els.modelSelect.replaceChildren(new Option('服务端暂时不可用', ''));
+          els.modelSelect.disabled = true;
+          els.submitBtn.disabled = true;
+          els.modelSummary.textContent = '连接失败';
+          showNotice('暂时读不到模型列表，请确认本地服务或 Vercel 部署正在运行，然后刷新页面。', 'error');
+        }
+      }
+
+      function beginResultView(requirement, modelInfo, style) {
+        els.emptyState.hidden = true;
+        els.resultBody.hidden = false;
+        els.resultBody.classList.remove('reveal');
+        void els.resultBody.offsetWidth;
+        els.resultBody.classList.add('reveal');
+        els.resultRequirement.textContent = requirement;
+        els.resultModel.textContent = `模型 · ${modelInfo.label}`;
+        els.resultStyle.textContent = `风格 · ${STYLE_LABELS[style]}`;
+        renderGenerated(els.resultText, '', true);
+        els.resultScroll.scrollTop = 0;
+        els.copyBtn.hidden = true;
+        els.copyLabel.textContent = '复制方案';
+        setResultMeta('正在倾听你的心愿…');
+      }
+
+      function handleFrame(frame, tracker) {
+        let event = 'message';
+        const dataLines = [];
+        for (const rawLine of frame.split('\n')) {
+          const line = rawLine.trimEnd();
+          if (line.startsWith('event:')) event = line.slice(6).trim();
+          else if (line.startsWith('data:')) dataLines.push(line.slice(5).replace(/^ /, ''));
+        }
+        if (!dataLines.length) return;
+        let data;
+        try { data = JSON.parse(dataLines.join('\n')); } catch { return; }
+        if (event === 'delta' && typeof data.content === 'string') {
+          state.content += data.content;
+          renderGenerated(els.resultText, state.content, true);
+          const count = [...state.content].length;
+          setStatus('writing', `正在落笔 · ${count} 字`);
+          setResultMeta('名字正带着寓意，一字一句慢慢成形…');
+          // 跟随最新文字；用户若手动向上翻阅则不强制拉回底部。
+          const nearBottom = els.resultScroll.scrollHeight - els.resultScroll.scrollTop - els.resultScroll.clientHeight < 90;
+          if (nearBottom) els.resultScroll.scrollTop = els.resultScroll.scrollHeight;
+        } else if (event === 'done') {
+          tracker.done = data;
+        } else if (event === 'error') {
+          tracker.error = data.error || '生成失败，请稍后重试';
+        }
+      }
+
+      function isAbort(error) { return error?.name === 'AbortError' || state.controller?.signal.aborted; }
+
+      async function startGeneration() {
+        if (state.generating) return;
+        const requirement = els.requirement.value.trim();
+        const length = [...requirement].length;
+        if (length < 2) {
+          setFieldError('请先写下至少 2 个字的起名需求，再为我起名。');
+          els.requirement.focus();
+          return;
+        }
+        if (length > MAX_LENGTH) {
+          setFieldError(`起名需求最多 ${MAX_LENGTH} 个字，请精简一下。`);
+          els.requirement.focus();
+          return;
+        }
+        const modelInfo = state.models.find((model) => model.key === els.modelSelect.value);
+        if (!modelInfo?.configured) {
+          showNotice('当前模型还没有配置密钥，请先在服务端 .env 中填写对应环境变量并重启服务。');
+          return;
+        }
+        setFieldError('');
+        hideNotice();
+        const style = selectedStyle();
+        state.generating = true;
+        state.content = '';
+        state.lastResult = null;
+        const controller = new AbortController();
+        state.controller = controller;
+        setFormBusy(true);
+        beginResultView(requirement, modelInfo, style);
+        setStatus('writing', '正在连接模型');
+        if (window.matchMedia('(max-width: 900px)').matches) els.resultPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        let tracker = { done: null, error: null };
+        try {
+          const response = await fetch('/api/name', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ requirement, model: modelInfo.key, style }), signal: controller.signal,
+          });
+          if (!response.ok) {
+            let message = `请求未成功（${response.status}），请稍后重试。`;
+            try { const data = await response.json(); if (data?.error) message = data.error; } catch { /* 使用默认提示 */ }
+            const error = new Error(message);
+            error.isPublic = true;
+            throw error;
+          }
+          if (!response.body) throw new Error('当前浏览器不支持流式读取，请换用新版 Edge 或 Chrome。');
+
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder('utf-8');
+          let buffer = '';
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n');
+            let boundary;
+            while ((boundary = buffer.indexOf('\n\n')) !== -1) {
+              const frame = buffer.slice(0, boundary);
+              buffer = buffer.slice(boundary + 2);
+              handleFrame(frame, tracker);
+            }
+          }
+          buffer += decoder.decode().replace(/\r\n/g, '\n');
+          if (buffer.trim()) handleFrame(buffer, tracker);
+          if (tracker.error) { const error = new Error(tracker.error); error.isPublic = true; throw error; }
+          if (!tracker.done) throw new Error('连接意外中断，本次内容没有保存，请重新生成。');
+          if (!state.content.trim()) throw new Error('模型没有返回有效内容，请换一种需求描述后重试。');
+
+          renderGenerated(els.resultText, state.content, false);
+          els.resultScroll.scrollTop = 0;
+          els.copyBtn.hidden = false;
+          state.lastResult = { text: state.content };
+          if (tracker.done.saved) {
+            setStatus('done', '已完成 · 已存入档案');
+            setResultMeta(`全文共 ${tracker.done.chars} 字 · 已妥帖收入「起名档案」`);
+            loadHistory();
+          } else if (tracker.done.saveReason === 'history_not_configured') {
+            setStatus('warn', '已生成 · 历史未开启');
+            setResultMeta(`全文共 ${tracker.done.chars} 字 · 尚未配置 Supabase，本次未保存历史记录。`, 'warn');
+          } else {
+            setStatus('warn', '已生成 · 保存失败');
+            setResultMeta(`全文共 ${tracker.done.chars} 字 · 写入历史记录失败，请检查服务端的 Supabase 配置。`, 'warn');
+          }
+        } catch (error) {
+          renderGenerated(els.resultText, state.content, false);
+          if (isAbort(error)) {
+            setStatus('idle', '已停止生成');
+            setResultMeta(state.content ? '已停止，本次只保留了未完成的片段，不会写入档案。' : '已停止生成，这次没有产生记录。');
+          } else {
+            const message = error?.isPublic ? error.message : (error?.message || '生成失败，请检查网络后重试。');
+            setStatus('error', '本次未能完成');
+            setResultMeta(message, 'error');
+          }
+        } finally {
+          state.generating = false;
+          state.controller = null;
+          setFormBusy(false);
+        }
+      }
+
+      function stopGeneration() {
+        if (state.controller) state.controller.abort();
+      }
+
+      async function copyResult() {
+        if (!state.lastResult?.text) return;
+        let ok = false;
+        try {
+          await navigator.clipboard.writeText(state.lastResult.text);
+          ok = true;
+        } catch {
+          try {
+            const helper = document.createElement('textarea');
+            helper.value = state.lastResult.text;
+            helper.style.position = 'fixed';
+            helper.style.opacity = '0';
+            document.body.append(helper);
+            helper.select();
+            ok = document.execCommand('copy');
+            helper.remove();
+          } catch { ok = false; }
+        }
+        els.copyLabel.textContent = ok ? '已复制方案' : '复制失败，请手动选择';
+        if (ok) setTimeout(() => { els.copyLabel.textContent = '复制方案'; }, 2000);
+      }
+
+      function formatTime(value) {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return '刚刚';
+        try {
+          return new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(date);
+        } catch { return date.toLocaleString(); }
+      }
+
+      function extractNames(text) {
+        return String(text || '').split(/\r?\n/).map((line) => line.match(/^\s*\d+[.、．)]\s*([^｜|\n]+)/)?.[1]?.trim()).filter(Boolean).slice(0, 3);
+      }
+
+      function renderHistoryEmpty(title, description) {
+        const box = document.createElement('div');
+        box.className = 'history-empty';
+        const strong = document.createElement('strong'); strong.textContent = title;
+        const span = document.createElement('span'); span.textContent = description;
+        box.append(strong, span);
+        els.historyContent.replaceChildren(box);
+      }
+
+      function renderHistory(items) {
+        if (!items.length) {
+          renderHistoryEmpty('档案还是空白', '生成第一组名字后，它会连同需求、模型与时间一起被妥帖收在这里。');
+          return;
+        }
+        const grid = document.createElement('div');
+        grid.className = 'history-grid';
+        items.forEach((item, index) => {
+          const card = document.createElement('article');
+          card.className = 'history-card';
+          card.style.setProperty('--delay', `${Math.min(index, 5) * 55}ms`);
+          const topline = document.createElement('div'); topline.className = 'history-topline';
+          const rawModel = String(item.model_name || '未知模型');
+          const badge = document.createElement('span'); badge.className = 'history-model'; badge.textContent = state.modelLabels.get(rawModel) || rawModel; badge.title = `模型：${rawModel}`;
+          const time = document.createElement('time'); time.className = 'history-date'; time.dateTime = item.created_at || ''; time.textContent = formatTime(item.created_at);
+          topline.append(badge, time);
+          const requirement = document.createElement('p'); requirement.className = 'history-requirement'; requirement.textContent = item.user_requirement || '（未填写需求）';
+          card.append(topline, requirement);
+          const names = extractNames(item.name_result);
+          if (names.length) {
+            const nameRow = document.createElement('div'); nameRow.className = 'history-names';
+            for (const name of names) { const chip = document.createElement('span'); chip.className = 'history-name'; chip.textContent = name; nameRow.append(chip); }
+            card.append(nameRow);
+          }
+          const details = document.createElement('details'); details.className = 'history-details';
+          const summary = document.createElement('summary');
+          const summaryText = document.createElement('span'); summaryText.textContent = '展开名字与寓意';
+          const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          chevron.setAttribute('viewBox', '0 0 16 16'); chevron.setAttribute('fill', 'none'); chevron.setAttribute('aria-hidden', 'true');
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', 'm4 6 4 4 4-4'); path.setAttribute('stroke', 'currentColor'); path.setAttribute('stroke-width', '1.4'); path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round');
+          chevron.append(path); summary.append(summaryText, chevron);
+          const resultBox = document.createElement('div'); resultBox.className = 'result-text history-result-text';
+          renderGenerated(resultBox, item.name_result || '', false);
+          details.addEventListener('toggle', () => { summaryText.textContent = details.open ? '收起名字与寓意' : '展开名字与寓意'; });
+          details.append(summary, resultBox);
+          card.append(details);
+          grid.append(card);
+        });
+        els.historyContent.replaceChildren(grid);
+      }
+
+      async function loadHistory() {
+        els.refreshBtn.disabled = true;
+        if (!els.historyContent.querySelector('.history-card')) {
+          renderHistoryEmpty('正在翻开起名档案…', '稍等片刻，最近的灵感马上就来。');
+        }
+        try {
+          const response = await fetch('/api/history?limit=6', { cache: 'no-store' });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.error || '历史记录读取失败，请稍后点击刷新重试。');
+          if (data.enabled === false) {
+            renderHistoryEmpty('历史记录尚未开启', '配置 SUPABASE_URL 与服务端密钥后，新生成的名字就会自动保存到这里。');
+            return;
+          }
+          renderHistory(Array.isArray(data.items) ? data.items : []);
+        } catch (error) {
+          renderHistoryEmpty('暂时没能翻开档案', error.message || '请稍后点击“刷新档案”再试一次。');
+        } finally {
+          els.refreshBtn.disabled = false;
+        }
+      }
+
+      for (const chip of document.querySelectorAll('.example-chip')) {
+        chip.addEventListener('click', () => {
+          if (state.generating) return;
+          els.requirement.value = chip.dataset.text;
+          const radio = document.querySelector(`input[name="style"][value="${chip.dataset.style}"]`);
+          if (radio) radio.checked = true;
+          setFieldError('');
+          updateCount();
+          els.requirement.focus();
+        });
+      }
+      els.requirement.addEventListener('input', () => { updateCount(); if (!els.fieldError.hidden) setFieldError(''); });
+      els.requirement.addEventListener('keydown', (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); startGeneration(); }
+      });
+      els.modelSelect.addEventListener('change', updateModelSummary);
+      els.submitBtn.addEventListener('click', startGeneration);
+      els.stopBtn.addEventListener('click', stopGeneration);
+      els.copyBtn.addEventListener('click', copyResult);
+      els.refreshBtn.addEventListener('click', loadHistory);
+      els.modelSelect.addEventListener('change', () => { if (!state.generating) setFormBusy(false); });
+
+      updateCount();
+      setStatus('idle', '静候落笔');
+      loadModels();
+      loadHistory();
+    })();
   </script>
 </body>
 </html>

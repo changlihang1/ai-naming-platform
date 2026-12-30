@@ -1,0 +1,9 @@
+# 部署产物不需要测试、报告截图或本地依赖
+node_modules
+.git
+.vercel
+.env
+.env.*
+tests
+docs
+*.log
